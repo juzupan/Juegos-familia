@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Gran trivia familiar</title>
+<meta name="description" content="Trivia por equipos con dos rondas, temas para elegir y pregunta final.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--red:#c8142f;--deep:#8d0a20;--wine:#4a0614;--white:#fffdf9;--sun:#ffc833;--leaf:#12694a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:var(--white);font:600 17px/1.45 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip;-webkit-user-select:none;user-select:none}
+h1,h2,.n{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0}
+button,input{font:800 16px Nunito,system-ui,sans-serif;color:inherit;touch-action:manipulation}
+button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:var(--deep);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.sun{background:var(--sun);color:var(--wine)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-v="menu">
+
+<style>
+#menu,#tap,#wait{display:none}
+body[data-v=menu]>:not(#menu){display:none!important}
+body[data-v=menu] #menu{display:block;width:100%;max-width:640px;margin:auto;padding:32px 18px;text-align:center}
+#menu h1,#tap h1{font-size:clamp(38px,9vw,60px)}
+#menu p{margin:12px 0 24px;font-size:18px}
+#menu a{display:block;text-align:left;text-decoration:none;border-radius:18px;padding:18px 22px;margin-bottom:12px;background:var(--white);color:var(--wine)}
+#menu a b{display:block;font:400 28px/1.15 "Lilita One",Nunito,sans-serif}
+#menu a.sun{background:var(--sun)}#menu a.one{background:var(--deep);color:var(--white)}
+.conn{border-radius:99px;padding:6px 14px;background:var(--wine);margin-right:auto;font-size:15px}
+.conn.ok{background:var(--leaf)}
+#back{color:var(--white);padding:10px 0}
+body:not([data-v=presentador]) .conn,body[data-v=pantalla] :is(header button,#back,.ctl,#qx,.bar.off){display:none}
+body[data-v=presentador] header h1{display:none}
+body[data-v=pantalla] main{pointer-events:none}
+body[data-v=pantalla].idle :is(main,footer,nav){display:none}
+body[data-v=pantalla].idle #wait{display:block;margin:auto;padding:24px;text-align:center;font-size:clamp(22px,3.4vw,34px)}
+body[data-v=pantalla]:not(.on) #tap{position:fixed;inset:0;z-index:9;background:var(--red);display:grid;place-content:center;justify-items:center;text-align:center;gap:18px;padding:24px}
+#tap p{margin:0;max-width:30em;font-size:19px}#tap button{min-height:64px;font-size:24px;padding-inline:44px}
+#stat{display:none;font-size:14px}body[data-v=pantalla] #stat{display:block}
+</style>
+<section id="menu"><h1>Gran trivia familiar</h1><p>Abre esta misma página en los dos aparatos y escoge qué será cada uno. Luego escriban el mismo código en los dos.</p>
+<a href="#pantalla"><b>Pantalla</b>Para el iPad: el tablero, las preguntas y el marcador.</a>
+<a href="#presentador" class="sun"><b>Presentador</b>Para tu iPhone: ves las respuestas y controlas todo.</a>
+<a href="#solo" class="one"><b>Un solo aparato</b>Tablero y controles juntos, sin conexión entre dos.</a></section>
+<section id="tap"><h1>Gran trivia familiar</h1><p>Toca para activar el sonido. Después controla todo desde el iPhone.</p><button id="begin" class="sun">Empezar</button></section>
+
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px max(16px,2vw) 10px}
+header h1{font-size:clamp(28px,4vw,42px);margin-right:auto}
+nav{display:flex;gap:6px}
+nav button[aria-pressed=true]{background:var(--white);color:var(--deep)}
+.tela{height:20px;flex:none;background:var(--deep)}
+.tela svg{display:block;width:100%;height:20px}
+</style>
+<header><a id="back" href="#">‹ Modo</a><span class="conn" id="conn" role="status">Buscando pantalla…</span><h1>Gran trivia familiar</h1>
+<nav id="tabs"><button data-r="1">Ronda 1</button><button data-r="2">Ronda 2</button><button data-r="3">Final</button></nav>
+<button id="bTeams">Equipos y temas</button><span id="stat"></span></header>
+<div class="tela" aria-hidden="true"><svg><defs><pattern id="p" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 20 20 0 40 20Z" fill="#ffc833"/><path d="M9 20 20 9 31 20Z" fill="#12694a"/><path d="M15.500 20 20 15.500 24.500 20Z" fill="#fffdf9"/></pattern></defs><rect width="100%" height="20" fill="url(#p)"/></svg></div>
+
+<style>
+main{flex:1 0 auto;display:flex;flex-direction:column;padding:12px max(12px,1.6vw)}
+#board{flex:1;display:grid;grid-template-columns:repeat(var(--c,6),minmax(0,1fr));gap:clamp(6px,.9vw,12px)}
+.cat{display:grid;grid-template-rows:64px repeat(5,minmax(60px,1fr));gap:clamp(6px,.9vw,12px)}
+.cat h2{font-size:clamp(15px,1.95vw,23px);display:grid;place-items:center;text-align:center;background:var(--deep);border-radius:12px;padding:4px}
+.t{background:var(--white);color:var(--red);font:400 clamp(26px,4vw,48px)/1 "Lilita One",Nunito,sans-serif;padding:0;box-shadow:0 5px 0 var(--deep);transition:transform .1s}
+.t:active{transform:translateY(4px);box-shadow:none}
+.t.u{background:#ac0f27;color:#f3a9b3;box-shadow:none;font-size:clamp(16px,1.8vw,20px)}
+@media(max-width:620px){#board{grid-template-columns:minmax(0,1fr);gap:14px}.cat{grid-template:auto 56px/repeat(5,minmax(0,1fr));gap:6px}.cat h2{grid-column:1/-1;font-size:20px;background:none;place-items:center start;padding:0}.t{font-size:24px}.t.u{font-size:14px}}
+#final{flex:1;width:100%;max-width:900px;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:18px;padding-block:12px}
+#final h2{font-size:clamp(30px,5vw,50px);text-wrap:balance}
+#final p{margin:0;font-size:19px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--deep);border-radius:14px;padding:10px 14px}
+.row b{flex:1 1 130px;font-size:20px;overflow-wrap:anywhere}
+.row .n{font-size:28px}
+.row input{width:120px}
+input{min-height:46px;border:0;border-radius:10px;padding:6px 12px;background:var(--white);color:var(--wine);user-select:text;-webkit-user-select:text}
+.win{background:var(--sun);color:var(--wine)}
+</style>
+<div id="wait">Esperando al presentador…<br><small>Abre esta página en tu iPhone, escoge Presentador y escribe el mismo código.</small></div>
+<main><section id="board" aria-label="Tablero"></section><section id="final" hidden></section></main>
+
+<style>
+footer{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));background:var(--wine);padding-bottom:env(safe-area-inset-bottom,0px)}
+footer div{padding:8px 12px 10px;text-align:center}
+footer span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer .n{font-size:clamp(28px,4vw,42px)}
+footer .on{background:var(--sun);color:var(--wine)}
+</style>
+<footer id="scores" aria-live="polite"></footer>
+
+<style>
+dialog{border:0;color:var(--white);background:var(--red);padding:0}
+dialog::backdrop{background:#2a030bcc}
+#q{width:100%;height:100%;max-width:none;max-height:none}
+#q[open]{display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--deep);font-size:20px}
+.top span{margin-right:auto}
+#dbl{background:var(--sun);color:var(--wine);border-radius:10px;padding:4px 12px;margin:0;font-size:22px}
+.mid{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px max(20px,6vw);text-align:center}
+#qt{font-size:clamp(30px,5.4vw,60px);text-wrap:balance;max-width:20em}
+.ans{background:var(--white);color:var(--leaf);border-radius:18px;padding:16px 28px;font-size:clamp(26px,4.2vw,46px);max-width:100%}
+.ans small{display:block;color:var(--wine);font:600 18px/1.4 Nunito,sans-serif;margin-top:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.ctl button{min-height:56px;font-size:19px;padding-inline:26px}
+.bar{width:min(480px,100%);height:14px;border-radius:9px;background:var(--deep);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--sun)}
+.judge{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--wine)}
+.judge div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.judge b{grid-column:1/-1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.judge .res{grid-column:1/-1;border-radius:12px;padding:8px;text-align:center;background:var(--deep);font-size:clamp(26px,3.6vw,40px)}
+.res.y{background:#147a54}.res.x{background:var(--white);color:var(--red)}
+body[data-v=presentador] #qt{font-size:27px}body[data-v=presentador] #qa{font-size:28px;padding:12px 20px}
+body[data-v=presentador] .mid{gap:16px;padding:18px 16px}
+.hint{font:600 15px/1.3 Nunito,sans-serif;color:var(--red);display:block}
+.judge button{min-height:52px;padding-inline:4px}
+.ok[aria-pressed=true]{background:#1c9a6c}.no[aria-pressed=true]{background:var(--white);color:var(--red)}
+#tm{width:min(600px,94vw);max-height:92%;border-radius:20px;padding:22px}
+#tm h2{font-size:32px;margin-bottom:14px}
+#tm .row{margin-bottom:8px;padding:8px}
+#tm .row input{flex:1 1 150px;width:auto}
+#tm .row button{background:var(--red)}
+#tm .row .n{min-width:74px;text-align:center;font-size:24px}
+#tm h3{margin:14px 0 8px;font-size:18px}#cl{display:flex;flex-wrap:wrap;gap:8px}#cl button[aria-pressed=true]{background:var(--white);color:var(--deep)}
+#tm label{display:flex;gap:10px;align-items:center;min-height:44px}
+#tm label input{width:24px;height:24px;min-height:0;accent-color:var(--sun)}
+#tm p{margin:4px 0 14px}
+#tm .ctl{justify-content:flex-start;margin-top:10px}#tm .ctl button{min-height:48px;font-size:16px;padding-inline:18px}
+</style>
+<dialog id="q" aria-labelledby="qt"><div class="top"><span id="qc"></span><h2 id="dbl">¡Vale doble!</h2><button id="qx">Volver al tablero</button></div>
+<div class="mid"><h2 id="qt"></h2><div class="bar"><i class="fill" id="fill"></i></div><div id="qa" class="n ans" hidden></div>
+<div class="ctl"><button id="go">Iniciar 20 segundos</button><button id="see" class="sun">Ver respuesta</button></div></div>
+<div class="judge" id="judge"></div></dialog>
+
+<dialog id="tm" aria-labelledby="th"><h2 id="th">Equipos y temas</h2><div id="tl"></div>
+<h3>Temas del tablero (hasta 6; quita uno para poner otro)</h3><div id="cl"></div>
+<label><input type="checkbox" id="neg">Restar puntos al fallar</label>
+<p>El equipo en amarillo elige la siguiente ficha. Si falla, otro equipo puede robar la pregunta.</p>
+<div class="ctl"><button id="add">Agregar equipo</button><button id="new">Juego nuevo</button><button id="tx" class="sun">Listo</button></div></dialog>
+
+<script src="../lib/peerjs.min.js"></script>
+<script src="../lib/sala.js" data-juego="trivia"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const C=['Navidad y tradiciones','Guatemala','Cine y tele','Música','Animales','Ciencia','Deportes','Geografía','Historia','Comida'];
+// D[ronda][categoría] = cinco [pregunta, respuesta, dato extra]
+const D=[[
+[['¿Qué bebida caliente de frutas se sirve en Nochebuena en Guatemala?','El ponche'],
+['¿Qué personaje se quema en Guatemala cada 7 de diciembre?','El diablo','La Quema del Diablo'],
+['¿Cuántas noches duran las posadas?','Nueve','Del 16 al 24 de diciembre'],
+['¿Qué santo montó el primer nacimiento, en Greccio, Italia, en 1223?','San Francisco de Asís'],
+['¿Qué país le regala cada año a Londres el árbol de Navidad de Trafalgar Square?','Noruega','En agradecimiento por el apoyo en la Segunda Guerra Mundial']],
+[['¿Cuál es el ave nacional de Guatemala?','El quetzal'],
+['¿Qué lago está rodeado por los volcanes Tolimán, Atitlán y San Pedro?','El lago de Atitlán'],
+['¿Cuál es la flor nacional de Guatemala?','La monja blanca','Es una orquídea'],
+['¿Qué guatemalteco escribió «El señor presidente»?','Miguel Ángel Asturias'],
+['¿Cuál es el volcán más alto de Centroamérica?','El Tajumulco','Mide unos 4,220 metros y está en San Marcos']],
+[['¿Dentro de qué objeto se esconde El Chavo del 8?','Un barril'],
+['¿Cómo se llama el vaquero de «Toy Story»?','Woody'],
+['¿Qué película de 1997 sobre un barco ganó 11 premios Óscar?','Titanic'],
+['¿Cuál era el nombre real de Cantinflas?','Mario Moreno'],
+['¿Qué director mexicano ganó el Óscar por «La forma del agua»?','Guillermo del Toro']],
+[['¿Cuál es el instrumento nacional de Guatemala?','La marimba'],
+['¿Qué grupo formaron John, Paul, George y Ringo?','Los Beatles'],
+['¿Qué cantautor guatemalteco lanzó el disco «Historias»?','Ricardo Arjona'],
+['¿A qué cantante cubana se le conoce como la Reina de la Salsa?','Celia Cruz'],
+['¿Quién compuso el vals «Luna de Xelajú»?','Paco Pérez']],
+[['¿Cuántas patas tiene una araña?','Ocho'],
+['¿Cuál es el animal terrestre más rápido?','El guepardo','También se le llama chita'],
+['¿Cuál es el único mamífero que vuela de verdad?','El murciélago'],
+['¿Cuántos corazones tiene un pulpo?','Tres'],
+['¿Qué animal australiano tiene huellas dactilares muy parecidas a las humanas?','El koala']],
+[['¿A qué planeta se le llama el planeta rojo?','Marte'],
+['¿Qué sustancia tiene la fórmula H₂O?','El agua'],
+['¿Qué gas toman las plantas del aire para hacer la fotosíntesis?','Dióxido de carbono','CO₂'],
+['¿Cuál es el órgano más grande del cuerpo humano?','La piel'],
+['¿Qué metal tiene el símbolo químico Au?','El oro','Del latín «aurum»']],
+[['¿Cuántos jugadores de cada equipo hay en la cancha al empezar un partido de fútbol?','Once'],
+['¿Cuántos aros tiene el símbolo olímpico?','Cinco'],
+['¿Cada cuántos años se celebran los Juegos Olímpicos de verano?','Cada cuatro años'],
+['¿Cuántos kilómetros tiene un maratón?','42 kilómetros','Exactamente 42.195'],
+['¿En qué ciudad fueron los primeros Juegos Olímpicos modernos, en 1896?','Atenas']],
+[['¿Cuál es la capital de Francia?','París'],
+['¿Cuál es el océano más grande del mundo?','El Pacífico'],
+['¿Cuál es el país más grande del mundo?','Rusia'],
+['¿Cuál es el desierto cálido más grande del mundo?','El Sahara'],
+['¿Cuál es la capital de Australia?','Canberra','No es Sídney']],
+[['¿En qué año llegó Cristóbal Colón a América?','1492'],
+['¿Qué civilización construyó el Coliseo?','Los romanos'],
+['¿Quién fue la primera persona en pisar la Luna?','Neil Armstrong','En 1969'],
+['¿En qué año se independizó Guatemala de España?','1821'],
+['¿Qué muro cayó en 1989?','El Muro de Berlín']],
+[['¿De qué país es originaria la pizza?','Italia'],
+['¿Con qué fruta se hace el guacamol?','El aguacate'],
+['¿De qué país es el sushi?','Japón'],
+['¿De qué semilla se hace el chocolate?','El cacao'],
+['¿Qué plato frío guatemalteco se come el 1 de noviembre?','El fiambre']]
+],[
+[['¿Qué tres regalos llevaron los Reyes Magos?','Oro, incienso y mirra'],
+['¿Qué frutita amarilla y aromática se ensarta en collares para adornar en Navidad en Guatemala?','La manzanilla'],
+['¿Qué ballet de Chaikovski ocurre en Nochebuena?','El cascanueces'],
+['¿En qué país nació el villancico «Noche de paz»?','Austria','Se cantó por primera vez en 1818'],
+['San Nicolás, que inspiró a Santa Claus, fue obispo en tierras que hoy son ¿de qué país?','Turquía','En la antigua ciudad de Myra']],
+[['¿En qué ciudad maya de Petén está el Templo del Gran Jaguar?','Tikal'],
+['¿Cómo se llama el libro sagrado de los mayas k’iche’?','Popol Vuh'],
+['¿En qué año se firmaron los Acuerdos de Paz en Guatemala?','1996','El 29 de diciembre'],
+['¿En qué deporte ganó Adriana Ruano el primer oro olímpico de Guatemala?','Tiro','Foso olímpico, en París 2024'],
+['¿Quién compuso la música del Himno Nacional de Guatemala?','Rafael Álvarez Ovalle']],
+[['¿En qué ciudad viven Los Simpson?','Springfield'],
+['¿Qué película de Pixar trata sobre el Día de Muertos?','Coco'],
+['¿Cuál fue el primer largometraje animado de Disney?','Blancanieves','Se estrenó en 1937'],
+['¿Qué director guatemalteco hizo «Ixcanul» y «La Llorona»?','Jayro Bustamante'],
+['¿Cuál fue la primera película en un idioma distinto del inglés que ganó el Óscar a mejor película?','Parásitos','De Corea del Sur, en 2020']],
+[['¿De qué país es Shakira?','Colombia'],
+['¿En qué banda cantaba Freddie Mercury?','Queen'],
+['¿Cuántas teclas tiene un piano moderno?','88'],
+['¿Quién compuso «Las cuatro estaciones»?','Antonio Vivaldi'],
+['¿Qué cantautora guatemalteca coescribió el tema de la serie «Parks and Recreation»?','Gaby Moreno']],
+[['¿Cuál es el animal más grande del planeta?','La ballena azul'],
+['¿Cuál es el felino más grande de América?','El jaguar'],
+['¿Qué ave puede volar hacia atrás?','El colibrí'],
+['¿Qué mamífero tiene pico como de pato y pone huevos?','El ornitorrinco'],
+['¿De qué color es la piel del oso polar debajo del pelo?','Negra']],
+[['¿Cuál es el planeta más grande del sistema solar?','Júpiter'],
+['¿Qué parte de la sangre transporta el oxígeno?','Los glóbulos rojos','Gracias a la hemoglobina'],
+['¿Cuántos huesos tiene normalmente un adulto?','206'],
+['¿Quién descubrió la penicilina en 1928?','Alexander Fleming'],
+['¿Cuántos minutos tarda, más o menos, la luz del Sol en llegar a la Tierra?','Unos ocho minutos']],
+[['¿De qué país era Pelé?','Brasil'],
+['¿Qué deporte se juega en Wimbledon?','Tenis'],
+['¿Qué atleta tiene el récord mundial de 100 metros, con 9.58 segundos?','Usain Bolt'],
+['¿De qué color es la camiseta del líder del Tour de Francia?','Amarilla'],
+['¿En qué país se jugó el primer Mundial de fútbol, en 1930?','Uruguay']],
+[['¿En qué país están las pirámides de Guiza?','Egipto'],
+['¿En qué país está Machu Picchu?','Perú'],
+['¿Cuál es la montaña más alta del mundo sobre el nivel del mar?','El Everest'],
+['¿Cuál es la capital de Canadá?','Ottawa'],
+['¿Qué estrecho separa a España de Marruecos?','El estrecho de Gibraltar']],
+[['¿Qué guerra terminó en 1945?','La Segunda Guerra Mundial'],
+['¿Qué líder sudafricano pasó 27 años preso y luego fue presidente?','Nelson Mandela'],
+['¿La tumba de qué faraón se encontró casi intacta en 1922?','Tutankamón'],
+['¿En qué año empezó la Primera Guerra Mundial?','1914'],
+['¿Qué famosa ciudad romana quedó sepultada por el Vesubio en el año 79?','Pompeya']],
+[['¿De qué país es la paella?','España'],
+['¿Con qué se hace el queso?','Con leche'],
+['¿Con qué legumbre se hace el hummus?','Garbanzo'],
+['¿Cuál es la especia más cara del mundo?','El azafrán'],
+['¿Qué caldo de chompipe es típico de Cobán?','El kak’ik']]
+]];
+const F=['Dos guatemaltecos han ganado el Premio Nobel. ¿Quiénes son?','Miguel Ángel Asturias y Rigoberta Menchú','Literatura en 1967 y Paz en 1992'];
+const KEY='trivia-familiar-1',CATS=[0,1,2,6,7,8],rnd=(c=CATS)=>c[Math.floor(Math.random()*c.length)]+'-'+(1+Math.floor(Math.random()*4));
+const roll=cats=>{const a=rnd(cats);let b=rnd(cats),c;do c=rnd(cats);while(c===b);return['0-'+a,'1-'+b,'1-'+c]};
+const fresh=(t,cats=[...CATS])=>{return{r:1,cats,used:{},teams:t||[{id:1,n:'Los Tamales',a:0},{id:2,n:'Los Ponches',a:0}],turn:(t||[{id:1}])[0].id,dbl:roll(cats),neg:true,bet:{},fj:{},fs:0,cur:null,show:false,tm:null,fx:null}};
+let S=fresh(),mode='menu',room=null,ac,T=null,fxSeen=0,first=true,sending=0;
+const scr=()=>mode==='pantalla',pre=()=>mode==='presentador';
+const save=()=>{if(scr()||mode==='menu')return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}send()};
+const val=k=>{const[r,,i]=k.split('-').map(Number);return(i+1)*100*(r+1)*(S.dbl.includes(k)?2:1)};
+const pts=(v,j)=>j>0?v:j<0&&S.neg?-v:0;
+const base=t=>t.a+Object.keys(S.used).reduce((s,k)=>s+pts(val(k),S.used[k][t.id]),0);
+const cap=t=>Math.max(base(t),500);
+const total=t=>{const w=Math.min(S.bet[t.id]||0,cap(t));return base(t)+(S.fj[t.id]>0?w:S.fj[t.id]<0?-w:0)};
+const num=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('en-US');
+
+function draw(){
+  save();
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===S.r));
+  $('scores').innerHTML=S.teams.map(t=>`<div class="${t.id===S.turn&&S.r<3?'on':''}"><span>${esc(t.n)}</span><b class="n">${num(total(t))}</b></div>`).join('');
+  $('board').hidden=S.r===3;$('final').hidden=S.r!==3;
+  if(S.r<3)$('board').style.setProperty('--c',S.cats.length),$('board').innerHTML=S.cats.map(ci=>[C[ci],ci]).map(([c,ci])=>`<div class="cat"><h2>${c}</h2>${[0,1,2,3,4].map(i=>{const k=`${S.r-1}-${ci}-${i}`,u=S.used[k],w=u&&S.teams.find(t=>u[t.id]>0),v=(i+1)*100*S.r;return`<button class="t ${u?'u':''}" data-k="${k}" aria-label="${c}, ${v}${u?', ya jugada':''}">${u?(w?esc(w.n.slice(0,12)):'Jugada'):v}</button>`}).join('')}</div>`).join('');
+  else drawFinal();
+  drawQ();
+}
+function drawFinal(){
+  const s=S.fs,T_=S.teams;let h;
+  if(s===0&&scr())h=`<h2>Pregunta final: guatemaltecos famosos</h2><p>Decidan en secreto cuánto apuestan y díganselo al presentador. Se puede apostar todo lo ganado, o hasta 500 si van abajo.</p>`+T_.map(t=>`<div class="row"><b>${esc(t.n)}</b><span>Máximo ${num(cap(t))}</span></div>`).join('');
+  else if(s===0)h=`<h2>Pregunta final: guatemaltecos famosos</h2><p>Cada equipo decide en secreto cuánto apuesta y luego lo anota aquí. Se puede apostar todo lo ganado, o hasta 500 si van abajo.</p>`+T_.map(t=>`<div class="row"><b>${esc(t.n)}</b><label for="w${t.id}">Máximo ${num(cap(t))}</label><input id="w${t.id}" data-w="${t.id}" type="number" inputmode="numeric" min="0" max="${cap(t)}" placeholder="0" value="${S.bet[t.id]||''}"></div>`).join('')+`<div class="ctl"><button class="sun" data-fs="1">Ver la pregunta</button></div>`;
+  else if(s<3)h=`<h2>${F[0]}</h2>`+(s===1?`<p>Escriban su respuesta en un papel, sin que los demás la vean.</p>${pre()?`<div class="n ans" style="align-self:start"><span class="hint">Solo tú la ves</span>${F[1]}</div>`:""}<div class="bar"><i class="fill"></i></div><div class="ctl"><button id="fgo">Iniciar 60 segundos</button><button class="sun" data-fs="2">${pre()?'Mostrar respuesta':'Ver respuesta'}</button></div>`
+    :`<div class="n ans" style="align-self:start">${F[1]}<small>${F[2]}</small></div>`+T_.map(t=>`<div class="row"><b>${esc(t.n)}</b><span>Apostó ${num(Math.min(S.bet[t.id]||0,cap(t)))}</span>${scr()?(S.fj[t.id]?`<span class="n">${S.fj[t.id]>0?"Acertó":"Falló"}</span>`:""):`<button class="ok" data-f="${t.id}" data-j="1" aria-pressed="${S.fj[t.id]===1}">Acertó</button><button class="no" data-f="${t.id}" data-j="-1" aria-pressed="${S.fj[t.id]===-1}">Falló</button>`}</div>`).join('')+`<div class="ctl"><button class="sun" data-fs="3">Ver al ganador</button></div>`);
+  else{const R=[...T_].sort((a,b)=>total(b)-total(a)),m=total(R[0]),W=R.filter(t=>total(t)===m);
+    h=`<h2>${W.length>1?'¡Empate! '+W.map(t=>esc(t.n)).join(' y '):'¡Gana '+esc(W[0].n)+'!'}</h2>`+R.map(t=>`<div class="row ${total(t)===m?'win':''}"><b>${esc(t.n)}</b><span class="n">${num(total(t))}</span></div>`).join('')+`<div class="ctl"><button data-fs="2">Corregir</button><button class="sun" id="again">Jugar otra vez</button></div>`}
+  $('final').innerHTML=h;
+}
+function beep(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(d?.2:.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+(d||.05));o.start();o.stop(ac.currentTime+(d||.05))}catch(e){}}
+const fx=k=>{S.fx={k,id:Date.now()};play(k)};
+const play=k=>{if(k==='ok'){beep(880,.2);setTimeout(()=>beep(1320,.4),130)}else if(k==='no')beep(130,.6);else if(k==='open')beep(560,.15)};
+function stop(){T=S.tm=null;tick()}
+function run(sec){beep(400,0);T=S.tm={id:Date.now(),sec,end:Date.now()+sec*1000};tick();save()}
+function tick(){
+  const l=T?Math.max(0,T.end-Date.now()):0,x=T?(l?Math.ceil(l/1000)+' segundos':'¡Tiempo!'):0;
+  document.querySelectorAll('.fill').forEach(i=>i.style.width=T?l/T.sec/10+'%':'100%');
+  if($('go'))$('go').textContent=x||'Iniciar 20 segundos';if($('fgo'))$('fgo').textContent=x||'Iniciar 60 segundos';
+  if(T&&!l&&!T.done){T.done=1;beep(330,.9)}
+}
+setInterval(tick,200);
+function openQ(k){S.cur=k;S.show=!!S.used[k];stop();fx('open');draw()}
+function closeQ(){S.cur=null;stop();draw()}
+function drawQ(){
+  const d=$('q'),k=S.cur;
+  if(!k||S.r===3||mode==='menu'||scr()&&!document.body.classList.contains('on')){if(d.open)d.close();return}
+  const[r,c,i]=k.split('-').map(Number),[q,a,x]=D[r][c][i];
+  $('qc').textContent=C[c]+', '+num(val(k))+' puntos';$('dbl').hidden=!S.dbl.includes(k);$('qt').textContent=q;
+  $('qa').innerHTML=(pre()?`<span class="hint">${S.show?'Ya está en la pantalla':'Solo tú la ves'}</span>`:'')+a+(x?`<small>${x}</small>`:'');
+  $('qa').hidden=!S.show&&!pre();$('see').hidden=$('go').hidden=S.show;$('see').textContent=pre()?'Mostrar respuesta':'Ver respuesta';
+  judge();if(!d.open)d.showModal();
+}
+function reveal(){stop();S.show=true;S.used[S.cur]=S.used[S.cur]||{}}
+function judge(){const u=S.used[S.cur]||{},v=val(S.cur);$('judge').innerHTML=S.teams.map(t=>{const j=u[t.id];return`<div><b>${esc(t.n)}</b>${scr()?`<span class="n res ${j>0?'y':j<0?'x':''}">${j>0?'+'+v:j<0?(S.neg?'−'+v:'Falló'):num(total(t))}</span>`:`<button class="ok" data-t="${t.id}" data-j="1" aria-pressed="${j===1}">Acertó +${v}</button><button class="no" data-t="${t.id}" data-j="-1" aria-pressed="${j===-1}">Falló${S.neg?' −'+v:''}</button>`}</div>`}).join('')}
+function drawT(){
+  $('cl').innerHTML=C.map((c,i)=>{const on=S.cats.includes(i);return`<button data-c="${i}" aria-pressed="${on}" ${on?S.cats.length<2?'disabled':'':S.cats.length>5?'disabled':''}>${c}</button>`}).join('');
+  $('neg').checked=S.neg;$('add').disabled=S.teams.length>5;$('new').textContent='Juego nuevo';
+  $('tl').innerHTML=S.teams.map(t=>`<div class="row"><input id="n${t.id}" data-n="${t.id}" maxlength="20" aria-label="Nombre del equipo" value="${esc(t.n)}"><button data-a="-100" data-i="${t.id}" aria-label="Quitar 100 puntos">−</button><span class="n">${num(total(t))}</span><button data-a="100" data-i="${t.id}" aria-label="Sumar 100 puntos">+</button><button data-del="${t.id}" ${S.teams.length<2?'disabled':''}>Quitar</button></div>`).join('');
+}
+const by=id=>S.teams.find(t=>t.id===+id);
+function restart(){stop();const neg=S.neg;S=fresh(S.teams.map(t=>({...t,a:0})),S.cats);S.neg=neg;draw()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.cur=null;stop();S.r=+b.dataset.r;draw()}};
+$('board').onclick=e=>{const b=e.target.closest('.t');if(b)openQ(b.dataset.k)};
+$('go').onclick=()=>run(20);
+$('see').onclick=()=>{reveal();draw()};$('qx').onclick=closeQ;
+$('q').oncancel=e=>{e.preventDefault();if(!scr())closeQ()};
+$('judge').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  const c=S.cur,u=S.used[c]=S.used[c]||{},t=+b.dataset.t,j=+b.dataset.j;
+  if(u[t]===j)delete u[t];else{if(j>0){for(const k in u)if(u[k]>0)delete u[k];S.turn=t;reveal();fx('ok')}else{stop();fx('no')}u[t]=j}
+  draw()};
+$('final').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='fgo')return run(60);if(b.id==='again')return restart();
+  if(b.dataset.fs){stop();S.fs=+b.dataset.fs;draw()}
+  if(b.dataset.f){const j=+b.dataset.j,t=b.dataset.f;S.fj[t]=S.fj[t]===j?0:j;if(S.fj[t])fx(j>0?'ok':'no');draw()}};
+$('final').oninput=e=>{const w=e.target.dataset.w;if(w){S.bet[w]=Math.max(0,Math.min(Math.floor(+e.target.value)||0,cap(by(w))));save()}};
+$('final').onchange=e=>{const w=e.target.dataset.w;if(w)e.target.value=S.bet[w]||''};
+$('bTeams').onclick=()=>{drawT();$('tm').showModal()};$('tx').onclick=()=>$('tm').close();$('tm').onclose=draw;
+$('tl').oninput=e=>{by(e.target.dataset.n).n=e.target.value||'Equipo';save()};
+$('tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a)by(b.dataset.i).a+=+b.dataset.a;
+  if(b.dataset.del){S.teams=S.teams.filter(t=>t.id!==+b.dataset.del);if(!by(S.turn))S.turn=S.teams[0].id}
+  save();drawT()};
+$('cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.c;
+  S.cats=S.cats.includes(i)?S.cats.filter(x=>x!==i):[...S.cats,i].sort((a,b)=>a-b);
+  const n=roll(S.cats);S.dbl=S.dbl.map((k,j)=>S.used[k]||S.cats.includes(+k.split('-')[1])?k:n[j]);save();drawT()};
+$('neg').onchange=e=>{S.neg=e.target.checked;save();drawT()};
+$('add').onclick=()=>{const id=Math.max(...S.teams.map(t=>t.id))+1;S.teams.push({id,n:'Equipo '+(S.teams.length+1),a:0});save();drawT()};
+$('new').onclick=e=>{if(e.target.textContent==='Juego nuevo')e.target.textContent='¿Borrar puntos y empezar?';else{restart();$('tm').close()}};
+
+/* conexión: el presentador manda el estado completo; la pantalla solo lo dibuja */
+const label=(a,b,ok)=>{$('conn').textContent=a;$('conn').classList.toggle('ok',!!ok);$('stat').textContent=b};
+function emit(){if(!room||!pre())return;const m={...S,left:S.tm?Math.max(0,S.tm.end-Date.now()):0};
+  try{room.emit('st',m)?.catch?.(e=>label('No se pudo enviar: '+(e?.code||'error'),''))}catch(e){}}
+function send(){if(pre()&&!sending)sending=setTimeout(()=>{sending=0;emit()},60)}
+function receive(m){
+  if(!scr()||!m||!Array.isArray(m.teams))return;
+  const o=T;S={...fresh(),...m,teams:m.teams.map(t=>({id:+t.id,n:String(t.n),a:+t.a||0}))};
+  T=S.tm?(o&&o.id===S.tm.id?o:{...S.tm,end:Date.now()+m.left,done:m.left<=0}):null;
+  document.body.classList.remove('idle');
+  if(S.fx&&S.fx.id!==fxSeen){fxSeen=S.fx.id;if(!first)play(S.fx.k)}
+  first=false;draw();tick();
+}
+const role=p=>p?.presence?.role??p?.state?.role??p?.data?.role??p?.role;
+function peers(l){const a=(Array.isArray(l)?l:[]).filter(p=>!p.sameTab),has=r=>a.some(p=>role(p)===r);
+  label(has('pantalla')?'Pantalla conectada':'Buscando pantalla…',has('presentador')?'Conectado':'Sin presentador',has('pantalla'))}
+function hello(){if(!room)return;try{room.presence({role:mode})?.catch?.(()=>{});if(scr())room.emit('need',1)?.catch?.(()=>{})}catch(e){}emit()}
+(async()=>{
+  label('Conectando…','Conectando…');
+  while(!scr()&&!pre())await new Promise(r=>addEventListener('hashchange',()=>setTimeout(r),{once:true}));
+  try{room=await Sala.abrir()}catch(e){}
+  if(!room)return label('Sin conexión: recarga para poner el código','Sin conexión: recarga para poner el código');
+  room.on('st',m=>{if(!m.sameTab)receive(m.data)});
+  room.on('need',m=>{if(!m.sameTab)emit()});
+  room.onPeers(c=>{peers(c.peers);emit()});
+  room.onConnection(ok=>{if(ok){hello();peers(room.peers())}else label('Conectando…','Conectando…')},e=>label('Sin conexión: '+e.code,'Sin conexión: '+e.code));
+  hello();
+})();
+setInterval(emit,2500);
+$('begin').onclick=()=>{beep(440,0);document.body.classList.add('on');
+  const el=document.documentElement;try{(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)?.catch?.(()=>{})}catch(e){}
+  try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}
+  if(!document.body.classList.contains('idle'))draw()};
+
+function route(){
+  const h=location.hash.slice(1);mode=['pantalla','presentador','solo'].includes(h)?h:'menu';
+  document.body.dataset.v=mode;document.body.classList.toggle('idle',scr());
+  if($('tm').open)$('tm').close();
+  if(!scr()){try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.teams?.length)S={...fresh(),...o}}catch(e){}T=S.tm=null}else first=true;
+  draw();hello();
+}
+addEventListener('hashchange',route);
+route();
+}
+</script></body></html>
