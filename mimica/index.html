@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d6fc4">
+<title>Mímica contra reloj</title>
+<meta name="description" content="Juego de mímica contra reloj con palabras de uso común en Guatemala.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1d6fc4,#0a2440);--card:light-dark(#fff,#123a63);--ink:light-dark(#0b2340,#f4f8ff);--on:#fff;--sun:#ffd23f;--hot:#ff3d7f;--go:#22c07a;--soft:light-dark(rgba(255,255,255,.16),rgba(255,255,255,.08))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:22px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+main{max-width:620px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:14px}
+button,#t,#word,h1{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (min-width:760px){
+ main{max-width:1240px;padding-inline:max(28px,env(safe-area-inset-left));gap:20px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"h h" "c b" "k b" "k s";align-content:start}
+ header{grid-area:h}#card{grid-area:c}.clock{grid-area:k}.btns{grid-area:b;align-content:start}.cats{grid-area:s}
+}
+@media (min-width:760px) and (orientation:portrait){
+ main{grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "c" "k" "b" "s";max-width:860px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:clamp(30px,8vw,42px);line-height:1.05;font-weight:800}
+.score{background:var(--sun);color:#0b2340;border-radius:18px;padding:6px 16px;text-align:center;line-height:1.1;font-weight:800}
+.score b{display:block;font-size:30px}
+.score small{font-size:13px}
+</style>
+<header>
+  <h1>Mímica<br>contra reloj</h1>
+  <div class="score"><b id="pts">0</b><small>aciertos</small></div>
+</header>
+
+<style>
+#card{background:var(--card);color:var(--ink);border-radius:30px;padding:22px 18px 26px;text-align:center;min-height:min(46vh,360px);display:flex;flex-direction:column;justify-content:center;gap:6px;width:100%;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+#cat{font-size:16px;font-weight:600;opacity:.7}
+#word{font-size:clamp(40px,12vw,72px);line-height:1.02;font-weight:800;overflow-wrap:anywhere}
+#hint{font-size:15px;opacity:.6}
+#card.hid #word{filter:blur(16px);user-select:none}
+#card.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+</style>
+<button id="card" aria-live="polite">
+  <span id="cat">¿Listos?</span>
+  <span id="word">Toca «Sortear»</span>
+  <span id="hint">Toca la tarjeta para tapar o destapar la palabra</span>
+</button>
+
+<style>
+.clock{background:var(--soft);border-radius:26px;padding:12px 16px 14px;display:grid;gap:8px}
+.time{display:flex;align-items:center;justify-content:center;gap:16px}
+#t{font-size:clamp(56px,17vw,88px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;min-width:3.2ch;text-align:center}
+.adj{width:56px;height:56px;border-radius:50%;background:var(--soft);color:var(--on);font-size:32px;font-weight:800;line-height:1}
+.bar{height:14px;border-radius:9px;background:rgba(0,0,0,.2);overflow:hidden}
+#fill{height:100%;width:100%;background:var(--sun);border-radius:9px;transition:width .25s linear}
+.clock.low #t{color:var(--hot)}.clock.low #fill{background:var(--hot)}
+.clock.low #t{animation:beat 1s infinite}
+@keyframes beat{50%{transform:scale(1.08)}}
+.presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.presets button{background:transparent;color:var(--on);border:2px solid rgba(255,255,255,.45);border-radius:14px;min-height:44px;padding:0 14px;font-weight:600}
+.presets button.on{background:var(--on);color:#0b2340;border-color:var(--on)}
+</style>
+<section class="clock" id="clock">
+  <div class="time">
+    <button class="adj" id="minus" aria-label="Quitar 10 segundos">−</button>
+    <div id="t">1:00</div>
+    <button class="adj" id="plus" aria-label="Agregar 10 segundos">+</button>
+  </div>
+  <div class="bar"><div id="fill"></div></div>
+  <div class="presets" id="presets"></div>
+</section>
+
+<style>
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.big{min-height:84px;font-size:26px;font-weight:800;box-shadow:0 6px 0 rgba(0,0,0,.2);transition:transform .08s}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+#draw{grid-column:1/-1;background:var(--sun);color:#0b2340;min-height:96px;font-size:30px}
+#play{background:var(--on);color:#0b2340}
+#play.run{background:var(--hot);color:#fff}
+#hit{background:var(--go);color:#fff}
+#reset{grid-column:1/-1;background:transparent;color:var(--on);border:2px solid rgba(255,255,255,.45);min-height:56px;font-size:19px;box-shadow:none}
+</style>
+<div class="btns">
+  <button class="big" id="draw">🎲 Sortear palabra</button>
+  <button class="big" id="play">▶ Iniciar</button>
+  <button class="big" id="hit">✓ ¡Adivinaron!</button>
+  <button class="big" id="reset">Reiniciar ronda y aciertos</button>
+</div>
+
+<style>
+.cats h2{margin:6px 0 8px;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:48px;padding:0 16px;border-radius:16px;background:var(--soft);color:var(--on);font-weight:600;border:2px solid transparent}
+.chips button.on{background:var(--on);color:#0b2340}
+.note{font-size:14px;opacity:.8;margin:10px 0 0}
+</style>
+<section class="cats">
+  <h2>¿De qué temas?</h2>
+  <div class="chips" id="chips"></div>
+  <p class="note">«Cambiar» salta la palabra sin sumar punto. Las palabras no se repiten hasta que se acaban todas.</p>
+</section>
+</main>
+
+<style>
+@media (min-width:760px){
+ h1{font-size:46px}.score{padding:10px 24px;border-radius:22px}.score b{font-size:42px}.score small{font-size:16px}
+ #card{min-height:300px;padding:30px;border-radius:36px}
+ #cat{font-size:22px}#word{font-size:clamp(64px,8vw,112px)}#hint{font-size:18px}
+ .clock{padding:18px 22px 20px;gap:12px}#t{font-size:clamp(90px,10vw,130px)}
+ .adj{width:76px;height:76px;font-size:44px}.bar{height:20px}
+ .presets button{min-height:58px;padding:0 22px;font-size:20px}
+ .btns{gap:16px}.big{min-height:120px;font-size:34px;border-radius:28px}
+ #draw{min-height:140px;font-size:40px}#reset{min-height:68px;font-size:22px}
+ .cats h2{font-size:24px}.chips{gap:10px}.chips button{min-height:60px;padding:0 22px;font-size:20px}.note{font-size:16px}
+ #over h2{font-size:110px}#over p{font-size:32px}#again{min-height:110px;padding:0 60px;font-size:40px}
+}
+@media (min-width:760px) and (orientation:portrait){#card{min-height:30vh}#word{font-size:clamp(76px,12vw,130px)}}
+@media (min-width:760px) and (orientation:landscape){#card{min-height:max(300px,40vh)}#word{font-size:clamp(56px,6.5vw,104px)}#play,#hit{font-size:clamp(26px,2.6vw,34px);white-space:nowrap}}
+#over{position:fixed;inset:0;background:var(--hot);color:#fff;display:none;place-items:center;text-align:center;padding:24px;z-index:9}
+#over.show{display:grid;animation:pop .4s ease}
+#over h2{font-size:clamp(46px,13vw,80px);line-height:1;margin:0 0 10px}
+#over p{font-size:24px;margin:0 0 24px}
+#again{background:#fff;color:var(--hot);min-height:80px;padding:0 34px;font-size:28px;font-weight:800}
+</style>
+<div id="over" role="dialog" aria-label="Se acabó el tiempo">
+  <div>
+    <h2>¡Se acabó<br>el tiempo!</h2>
+    <p id="overMsg"></p>
+    <button id="again">Otra ronda</button>
+  </div>
+</div>
+
+<script>
+{
+const W={
+ "Animales":["Chucho","Gato","Gallina","Vaca","Caballo","Mono","Quetzal","Tortuga","Culebra","Pato","Marrano","Conejo","Elefante","León","Tiburón","Zancudo","Cangrejo","Mariposa","Rana","Burro","Oveja","Ardilla","Murciélago","Araña","Cocodrilo","Pájaro carpintero","Gallo","Pez","Jirafa","Pingüino"],
+ "Comida chapina":["Tamal","Chuchito","Tortilla","Frijoles","Shuco","Elote","Atol","Pan dulce","Champurrada","Rellenitos","Tostada","Pepián","Chicharrón","Plátanos fritos","Huevos estrellados","Café","Aguacate","Sandía","Piña","Mango","Helado","Pollo frito","Pizza","Hamburguesa","Licuado","Garnachas","Paches","Ponche","Buñuelos","Churrasco","Hot dog","Mosh"],
+ "Acciones":["Bailar","Nadar","Cocinar","Dormir","Manejar","Barrer","Trapear","Lavar trastes","Echar tortillas","Jugar fútbol","Tomarse una selfie","Bostezar","Estornudar","Llorar","Reírse","Pescar","Cantar","Correr","Andar en bici","Planchar","Lavarse los dientes","Bañarse","Peinarse","Quebrar una piñata","Echar cohetes","Hacer cola","Subirse a la camioneta","Regatear en el mercado","Volar barrilete","Rezar","Aplaudir","Silbar"],
+ "Cosas":["Celular","Sombrilla","Escoba","Comal","Hamaca","Machete","Piñata","Llave","Televisión","Guitarra","Marimba","Pelota","Mochila","Sombrero","Lentes","Reloj","Tijeras","Martillo","Cuchara","Licuadora","Refrigeradora","Silla","Vela","Barrilete","Trompo","Tenis","Bicicleta","Moto","Tuc tuc","Camioneta","Avión","Cohetillos","Yoyo","Capirucho"],
+ "Personas y oficios":["Doctor","Enfermera","Policía","Bombero","Maestro","Mecánico","Albañil","Panadero","Chofer de camioneta","Ayudante de camioneta","Mesero","Barbero","Futbolista","Payaso","Bebé","Abuelito","Heladero","Lustrador","Tortillera","Agente de tránsito","Cocinero","Agricultor","Pescador","Guardia de seguridad","Marimbista","Fotógrafo","Dentista","Boxeador","Cantante","Piloto de avión"],
+ "Lugares y tradiciones":["Mercado","Iglesia","Playa","Volcán","Lago","Feria","Tienda de barrio","Parque","Estadio","Hospital","Escuela","Cine","Semana Santa","Alfombra de aserrín","Procesión","Quema del diablo","Nacimiento","Posada","Navidad","Año Nuevo","Cumpleaños","Boda","Graduación","Barriletes gigantes","Día de la Independencia","Antorcha","Piscina","Gasolinera","Peluquería","Zoológico"]
+};
+const CATS=Object.keys(W),PRE=[30,60,90,120];
+const $=i=>document.getElementById(i);
+let S={dur:60,left:60,run:false,word:"",cat:"",on:CATS.slice(),used:[],pts:0,hid:false,over:false};
+let end=0,timer=null,ac=null,lastTick=-1;
+
+function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+
+function render(){
+  $("pts").textContent=S.pts;
+  $("t").textContent=fmt(S.left);
+  $("fill").style.width=(S.dur?Math.max(0,S.left/S.dur*100):0)+"%";
+  $("clock").classList.toggle("low",S.run&&S.left<=10);
+  $("play").textContent=S.run?"⏸ Pausar":(S.left<S.dur&&S.left>0?"▶ Seguir":"▶ Iniciar");
+  $("play").classList.toggle("run",S.run);
+  $("draw").textContent=S.word?"🔄 Cambiar palabra":"🎲 Sortear palabra";
+  $("cat").textContent=S.word?S.cat:"¿Listos?";
+  $("word").textContent=S.word||"Toca «Sortear»";
+  $("card").classList.toggle("hid",S.hid&&!!S.word);
+  $("presets").innerHTML=PRE.map(p=>`<button data-p="${p}" class="${p===S.dur?"on":""}">${({30:"30 s",60:"1 min",90:"1½ min",120:"2 min"})[p]}</button>`).join("");
+  $("chips").innerHTML=CATS.map(c=>`<button data-c="${c}" class="${S.on.includes(c)?"on":""}" aria-pressed="${S.on.includes(c)}">${c}</button>`).join("");
+  $("over").classList.toggle("show",S.over);
+  $("overMsg").textContent=S.pts===1?"Llevan 1 acierto":"Llevan "+S.pts+" aciertos";
+}
+
+function beep(f,d,v){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type="square";g.gain.value=v||.08;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+
+function draw(){
+  const pool=[];S.on.forEach(c=>W[c].forEach(w=>pool.push([c,w])));
+  if(!pool.length){S.word="";S.cat="Elijan al menos un tema";render();return}
+  let free=pool.filter(p=>!S.used.includes(p[1])&&p[1]!==S.word);
+  if(!free.length){S.used=[];free=pool.filter(p=>p[1]!==S.word)}
+  const [c,w]=free[Math.floor(Math.random()*free.length)];
+  S.cat=c;S.word=w;S.used.push(w);
+  const card=$("card");card.classList.remove("pop");void card.offsetWidth;card.classList.add("pop");
+  render();
+}
+
+function tick(){
+  S.left=(end-performance.now())/1000;
+  const s=Math.ceil(S.left);
+  if(s<=5&&s>0&&s!==lastTick){beep(880,.12);lastTick=s}
+  if(S.left<=0){S.left=0;stop();S.over=true;beep(440,.9,.15);setTimeout(()=>beep(330,.9,.15),250);try{navigator.vibrate?.([300,120,300])}catch(e){}}
+  render();
+}
+function start(){
+  if(S.left<=0)S.left=S.dur;
+  if(!S.word)draw();
+  S.run=true;end=performance.now()+S.left*1000;lastTick=-1;
+  clearInterval(timer);timer=setInterval(tick,200);render();
+}
+function stop(){S.run=false;clearInterval(timer);render()}
+function setDur(d){d=Math.min(600,Math.max(10,d));const wasRun=S.run;if(wasRun){S.left=Math.max(1,S.left+(d-S.dur));end=performance.now()+S.left*1000}else S.left=d;S.dur=d;render()}
+
+$("draw").addEventListener("click",()=>{unlock();draw()});
+$("play").addEventListener("click",()=>{unlock();S.run?stop():start()});
+$("hit").addEventListener("click",()=>{unlock();if(!S.word)return draw();S.pts++;beep(1200,.15);draw()});
+$("reset").addEventListener("click",()=>{stop();S.left=S.dur;S.pts=0;S.word="";S.cat="";S.over=false;render()});
+$("again").addEventListener("click",()=>{unlock();S.over=false;S.left=S.dur;S.word="";render()});
+$("card").addEventListener("click",()=>{if(!S.word)return;S.hid=!S.hid;render()});
+$("minus").addEventListener("click",()=>setDur(S.dur-10));
+$("plus").addEventListener("click",()=>setDur(S.dur+10));
+$("presets").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){if(S.run)stop();S.dur=+b.dataset.p;S.left=S.dur;render()}});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=b.dataset.c;S.on=S.on.includes(c)?S.on.filter(x=>x!==c):[...S.on,c];render()});
+render();
+}
+</script>
+</body>
+</html>

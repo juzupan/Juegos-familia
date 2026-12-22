@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Papa caliente">
+<title>La papa caliente</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-192.png"><meta name="theme-color" content="#ffc21a">
+<style>@font-face{font-family:Chango;src:url(chango.woff2)}@font-face{font-family:Nunito;font-weight:200 1000;src:url(nunito.woff2)}</style>
+<style>
+:root{color-scheme:light dark;--cool:light-dark(#ffc21a,#8a3a08);--hot:light-dark(#ee3a1c,#c21a10);--ink:light-dark(#2d0f06,#fff1d6);--card:light-dark(#fff,#2d0f06);--btn:light-dark(#2d0f06,#ffc21a);--onbtn:light-dark(#fff,#2d0f06);--h:0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;overscroll-behavior:none}@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
+body{margin:0;background:color-mix(in oklab,var(--hot) calc(var(--h)*100%),var(--cool));color:var(--ink);font:700 17px/1.35 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+button{font:inherit;font-weight:900;cursor:pointer;border:0;border-radius:20px;min-height:48px;padding:10px 18px;color:inherit;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.big{background:var(--btn);color:var(--onbtn);font-size:clamp(22px,3.4vmin,34px);min-height:clamp(68px,10vmin,104px);flex:1 1 200px}
+.line{box-shadow:inset 0 0 0 3px var(--ink);flex:1 1 140px;font-size:clamp(17px,2.6vmin,26px);min-height:clamp(60px,10vmin,104px)}
+.row{display:flex;flex-wrap:wrap;gap:12px;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{min-height:100%;margin:auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px;align-items:center}
+header{display:flex;width:100%;align-items:center;gap:10px}header h1{flex:1}header button{flex:none!important;min-height:48px!important;font-size:17px!important}
+@media (max-width:560px){#llena{display:none}}
+#mesa{flex:1;width:100%;display:flex;flex-direction:column;gap:14px}
+h1{font:400 clamp(24px,5vmin,40px)/1.05 Chango,Nunito,sans-serif;margin:0}
+.tema{width:100%;background:var(--card);border-radius:26px;padding:clamp(12px,2.4vmin,26px) 18px;text-align:center;font-size:clamp(25px,5.4vmin,54px);font-weight:900;line-height:1.12;text-wrap:balance}
+.vuelta{transform:rotate(180deg)}.lado{display:none}
+@media (min-width:700px) and (min-height:600px){
+main{height:100%}#mesa{min-height:0}
+#mesa,#reto>div{display:grid!important;grid-template:auto minmax(0,1fr) auto/17vmin minmax(0,1fr) 17vmin;gap:14px}
+.n,.s{grid-column:1/4}.n{grid-row:1}.s{grid-row:3}.o,.e{grid-row:2;display:grid;place-content:center;width:auto;height:0;min-height:100%;writing-mode:vertical-rl;padding:18px clamp(12px,2.4vmin,26px)}
+.o{grid-column:1}.e{grid-column:3;transform:rotate(180deg)}
+#papa,#centro{grid-area:2/2}
+.tema{font-size:clamp(30px,5vmin,52px)}.tema.lado{font-size:clamp(26px,4.1vmin,44px)}}
+#papa{flex:1 1 0;min-height:210px;width:100%;position:relative}
+#papa svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#piel{fill:color-mix(in oklab,#e2351b calc(var(--h)*85%),#c98a45)}
+#sombra{fill:color-mix(in oklab,#a11a10 calc(var(--h)*85%),#a0662c)}
+#vapor{opacity:var(--h)}
+.miedo{display:none}.asustada .miedo{display:inline}.asustada .calma{display:none}
+#nota{margin:0;text-align:center;max-width:44ch}
+.jugando header,.jugando #nota{display:none}
+@media (max-height:520px) and (orientation:landscape){.vuelta{display:none!important}#papa{min-height:120px}.tema{font-size:24px}}
+</style>
+<main id="juego">
+<header><h1>La papa caliente</h1><button id="llena" class="line" hidden>Pantalla completa</button><button id="ajustes" class="line">Ajustes</button></header>
+<div id="mesa">
+<div class="tema vuelta n t" aria-hidden="true"></div><div class="tema lado o t" aria-hidden="true"></div>
+<div id="papa"><svg viewBox="0 -28 320 296" role="img" aria-label="Una papa con cara">
+<ellipse cx="160" cy="254" rx="104" ry="11" fill="#2d0f06" opacity=".25"/>
+<g id="vapor" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"><path d="M100 34q-14-14 0-28t0-28"/><path d="M160 22q-14-14 0-28t0-28"/><path d="M220 34q-14-14 0-28t0-28"/></g>
+<g id="cuerpo">
+<clipPath id="c"><path id="p" d="M62 88C88 34 168 22 222 48c56 26 76 88 50 142-22 46-84 62-140 56C72 240 30 206 34 154c2-26 18-44 28-66Z"/></clipPath>
+<use href="#p" id="piel"/>
+<g clip-path="url(#c)"><path id="sombra" d="M20 190c60 40 170 40 220-20 24-30 26-70 18-104l80 30v190H20Z" opacity=".75"/><path d="M78 92c22-30 66-42 104-36" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".45"/>
+<g fill="#2d0f06" opacity=".3"><ellipse cx="68" cy="160" rx="8" ry="5"/><ellipse cx="238" cy="92" rx="9" ry="5"/><ellipse cx="250" cy="176" rx="7" ry="5"/><ellipse cx="120" cy="226" rx="9" ry="5"/><ellipse cx="206" cy="70" rx="5" ry="3"/></g></g>
+<g class="calma"><g fill="#fff"><circle cx="122" cy="124" r="22"/><circle cx="190" cy="124" r="22"/></g><g fill="#2d0f06"><circle cx="127" cy="128" r="11"/><circle cx="185" cy="128" r="11"/></g><path d="M124 168q32 32 66 0" fill="none" stroke="#2d0f06" stroke-width="9" stroke-linecap="round"/></g>
+<g class="miedo"><g fill="#fff"><circle cx="120" cy="120" r="30"/><circle cx="194" cy="120" r="30"/></g><g fill="#2d0f06"><circle cx="122" cy="122" r="8"/><circle cx="192" cy="122" r="8"/><ellipse cx="157" cy="188" rx="25" ry="27"/></g><path d="M138 200q19-16 38 0-6 15-19 15t-19-15Z" fill="#ff7d6b"/><g fill="none" stroke="#2d0f06" stroke-width="8" stroke-linecap="round"><path d="M90 84l34-12M224 84l-34-12"/></g><path d="M250 82q16 22 4 32-14 6-16-8 0-8 12-24Z" fill="#8fdcff"/></g>
+</g></svg></div>
+<div class="tema lado e t" aria-hidden="true"></div>
+<div class="tema s t" aria-live="polite"></div>
+</div>
+<p id="nota">Pongan el aparato en el centro. Digan algo del tema y pasen una pelota, un peluche o una papa de verdad.</p>
+<div class="row" id="listos"><button class="big" id="empezar">Empezar</button><button class="line" id="cambiar">Cambiar tema</button></div>
+<div class="row" id="corriendo" hidden><button class="line" id="parar">Parar</button></div>
+</main>
+<style>
+#pum,#reto{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#pum{background:#fff;z-index:2}#pum svg{width:min(94vw,82vh);animation:zas .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes zas{from{transform:scale(.1) rotate(-25deg)}}
+#reto{background:#ee3a1c;color:#fff;z-index:1}
+#reto>div{width:100%;max-width:820px;display:grid;gap:clamp(14px,2.6vmin,26px);text-align:center}
+#reto h2{font:400 clamp(32px,7vmin,52px)/1.05 Chango,Nunito,sans-serif;margin:0}
+#reto p{margin:0;font-size:clamp(17px,2.8vmin,26px)}
+.carta{background:#fff;color:#2d0f06;border-radius:30px;padding:clamp(24px,6vmin,60px) 20px;font-size:clamp(27px,5.6vmin,54px);font-weight:900;line-height:1.18;text-wrap:balance}
+#tipo{font-weight:900}
+@media (max-width:699px),(max-height:599px){#centro{display:contents!important}#centro>*{order:2}#centro h2,#centro p{order:0}.carta.s{order:1}}
+#reto .big{background:#2d0f06;color:#fff}#reto .line{box-shadow:inset 0 0 0 3px #fff}#reto button:focus-visible{outline-color:#fff}
+.copia{display:none}#centro{display:grid;gap:clamp(12px,2.4vmin,24px)}
+@media (min-width:700px) and (min-height:600px){#reto>div{max-width:none;height:100%}.copia{display:block}.copia.o,.copia.e{display:grid}#centro{align-self:center;max-width:620px;width:100%;justify-self:center}
+.carta{padding:clamp(12px,2.4vmin,26px) 18px;border-radius:26px;font-size:clamp(24px,3.9vmin,42px)}#tipo{color:#fff;font-weight:900;margin:0}#centro .line{flex-basis:120px}}
+#crono{font-variant-numeric:tabular-nums}
+</style>
+<section id="reto" hidden><div>
+<div class="carta vuelta copia n r" aria-hidden="true"></div><div class="carta copia o r" aria-hidden="true"></div>
+<div id="centro"><h2>¡Te toca reto!</h2><p>Para quien tenía la papa cuando explotó</p><p id="tipo"></p>
+<div class="row"><button class="line" id="crono">Contar 10 segundos</button><button class="line" id="oir">Escuchar</button><button class="line" id="otro">Otro reto</button></div>
+<button class="big" id="sigue">¡Cumplido! Otra ronda</button></div>
+<div class="carta copia e r" aria-hidden="true"></div><div class="carta s r" aria-live="polite"></div>
+</div></section>
+<section id="pum" hidden><svg viewBox="0 0 400 400" role="img" aria-label="¡Pum!"><g id="rayos"></g><text x="200" y="228" text-anchor="middle" font-family="Chango,Nunito,sans-serif" font-size="78" fill="#fff" stroke="#2d0f06" stroke-width="12" paint-order="stroke" transform="rotate(-7 200 200)">¡PUM!</text></svg></section>
+<style>
+dialog{width:min(94vw,560px);max-height:92%;overflow:auto;border:0;border-radius:28px;padding:20px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#2d0f06b3}
+dialog h2{margin:0;font:400 28px/1.1 Chango,Nunito,sans-serif}
+fieldset{border:0;padding:0;margin:18px 0 0}legend{padding:0;font-size:18px;font-weight:900;margin-bottom:8px}
+.ops{display:flex;flex-wrap:wrap;gap:8px}
+.ops button{box-shadow:inset 0 0 0 2px var(--ink);border-radius:14px;padding:8px 14px}
+.ops [aria-pressed=true]{background:var(--btn);color:var(--onbtn);box-shadow:none}
+</style>
+<dialog id="panel" aria-labelledby="pt"><h2 id="pt">Ajustes</h2><div id="ops"></div><div class="row" style="margin-top:22px"><button class="big" id="cerrar">Listo</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i), root=document.documentElement;
+const TEMAS={
+'Fáciles':['Animales','Colores','Frutas','Verduras','Cosas de la cocina','Juguetes','Partes del cuerpo','Ropa','Cosas de la escuela','Sabores de helado','Cosas redondas','Cosas que vuelan','Animales del mar','Cosas de color rojo','Animales de la granja','Cosas que hay en el baño'],
+'Para todos':['Cosas que venden en la tienda','Lo que lleva un shuco','Comida chapina','Cosas que siempre dice una mamá','Cosas que se llevan a la playa','Excusas para llegar tarde','Lo que se oye en una camioneta','Juegos de cuando éramos niños','Cosas que venden en el mercado','Cosas que venden en el semáforo','Caricaturas','Apodos cariñosos','Cosas que dan miedo','Dulces y golosinas','Cosas que hay en una bolsa de mujer','Cosas que se pierden en la casa','Lo que hay en una piñata','Cosas que hacen ruido'],
+'Difíciles':['Departamentos de Guatemala','Países de América','Marcas de carros','Cantantes famosos','Capitales del mundo','Instrumentos musicales','Volcanes y lagos de Guatemala','Palabras que empiezan con «tra»','Películas','Equipos de fútbol','Palabras que riman con «papa»','Apellidos que empiezan con M','Trabajos que empiezan con P','Animales que empiezan con C','Deportes que no son fútbol','Palabras que terminan en «ón»'],
+'Navidad':['Comida de Navidad','Cosas que hay en un nacimiento','Lo que lleva el ponche','Canciones de Navidad','Cosas que se queman a medianoche','Adornos del árbol','Regalos que todos quieren','Lo que lleva un tamal','Cosas que se hacen en Nochebuena','Propósitos de Año Nuevo']};
+const RETOS={
+'Trabalenguas':['Tres tristes tigres tragaban trigo en un trigal','Pablito clavó un clavito. ¿Qué clavito clavó Pablito?','Pepe Pecas pica papas con un pico. Con un pico pica papas Pepe Pecas','El cielo está enladrillado. ¿Quién lo desenladrillará?','Compadre, cómpreme un coco. Compadre, coco no compro','Erre con erre, guitarra; erre con erre, barril','Como poco coco como, poco coco compro','Di tres veces rápido: «Tres platos de trigo para tres tigres»'],
+'Bailes':['Baila la gallina|10','Baila como robot|10','Baila marimba con la persona de tu derecha|15','Baila sin mover los pies|10','Baila como abuelito en boda|10','Inventa un paso y que todos lo repitan','Baila en cámara lenta|10','Baila con un cojín como si fuera tu pareja|15'],
+'Actuación':['Imita a alguien de la familia hasta que adivinen quién es','Haz como mono|10','Camina como pingüino por la sala','Actúa como si vendieras shucos en la calle|15','Llora como en una telenovela|10','Haz tu mejor cara chistosa hasta que alguien se ría','Quédate como estatua mientras te hacen reír|20','Narra lo que pasa aquí como partido de fútbol|15','Haz como ayudante de camioneta gritando la ruta|10','Pon cara de que te dieron un regalo feo'],
+'Voz y canto':['Canta el coro de un villancico','Canta tu canción favorita con la boca cerrada para que la adivinen','Habla como bebé hasta tu próximo turno','Di tu nombre completo como locutor de radio','Canta «Las Mañanitas» como cantante de ópera|10','Haz el sonido de cinco animales seguidos','Cuenta un chiste, aunque sea malo','Ríete como bruja|5'],
+'Cariño':['Dile algo bonito a la persona de tu izquierda','Dale un abrazo a la persona más grande de la familia','Cuenta tu mejor recuerdo de una Navidad','Échale porras a la persona que tú escojas','Di tres cosas que te gustan de tu familia']};
+const TIEMPO={'Corto':[15,30],'Normal':[20,60],'Largo':[40,90]}, SON=['Reloj','Corazón','Tambor'];
+let A={temas:Object.keys(TEMAS),retos:Object.keys(RETOS),tiempo:'Normal',son:'Reloj',voz:'Sí'};
+try{A={...A,...JSON.parse(localStorage.getItem('papa')||'{}')}}catch(e){}
+const usados={};
+function saca(src,cats,k){
+  let l=cats.flatMap(c=>src[c].map(t=>[c,t]));
+  const u=usados[k]??=new Set();
+  let q=l.filter(x=>!u.has(x[1]));
+  if(!q.length){l.forEach(x=>u.delete(x[1]));q=l}
+  const r=q[Math.random()*q.length|0];u.add(r[1]);return r;
+}
+// ---- sonido
+let ac,out,ruido;
+function audio(){
+  try{
+    if(!ac){
+      try{navigator.audioSession.type='playback'}catch(e){}
+      ac=new (window.AudioContext||window.webkitAudioContext)();
+      out=ac.createDynamicsCompressor();const g=ac.createGain();g.gain.value=1.5;out.connect(g).connect(ac.destination);
+      ruido=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=ruido.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    }
+    ac.resume()?.catch(()=>{});
+  }catch(e){}
+}
+function tono(f,f2,dur,vol,tipo='sine',en=0){
+  if(!ac)return;const t=ac.currentTime+en,o=ac.createOscillator(),g=ac.createGain();
+  o.type=tipo;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(out);o.start(t);o.stop(t+dur);
+}
+function soplo(dur,vol,f,f2){
+  if(!ac)return;const t=ac.currentTime,s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=ruido;l.frequency.setValueAtTime(f,t);l.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  s.connect(l).connect(g).connect(out);s.start(t);s.stop(t+dur);
+}
+function tic(n,h){
+  if(A.son==='Corazón'){tono(95,45,.16,1);tono(80,40,.18,.8,'sine',.13);tono(190,90,.09,.4,'triangle')}
+  else if(A.son==='Tambor'){tono(n%2?170:230,70,.17,1,'triangle');soplo(.05,.35,3000,600)}
+  else tono((n%2?1000:1500)*(1+h*.35),700,.055,.8,'square');
+  if(h>.7)tono(420+h*200,440+h*200,.07,.25,'sawtooth');
+}
+function boom(){soplo(1.8,1.3,5000,60);tono(170,28,1.3,1.3);tono(420,40,.4,.6,'sawtooth')}
+function hablar(t){
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';const v=speechSynthesis.getVoices();u.voice=v.find(x=>/es[-_](MX|US|419)/.test(x.lang))||v.find(x=>x.lang.startsWith('es'))||null;speechSynthesis.speak(u)}catch(e){}
+}
+const callar=()=>{try{speechSynthesis.cancel()}catch(e){}};
+// ---- juego
+let fase='listo',tema='',reto=['',''],timer,t2,cuenta,luz,inicio,dura,tope,n;
+const quieto=matchMedia('(prefers-reduced-motion:reduce)');
+function calor(h){root.style.setProperty('--h',h.toFixed(3));$('papa').classList.toggle('asustada',h>.45)}
+function ponTema(t){tema=t;document.querySelectorAll('.t').forEach(e=>e.textContent=t)}
+function nuevoTema(){ponTema(saca(TEMAS,A.temas,'t')[1])}
+function ver(f){
+  fase=f;const j=f==='jugando';
+  $('juego').classList.toggle('jugando',j);$('listos').hidden=j;$('corriendo').hidden=!j;
+  $('pum').hidden=f!=='pum';$('reto').hidden=f!=='reto';$('juego').inert=f==='pum'||f==='reto';
+}
+function alto(){clearTimeout(timer);clearTimeout(t2);clearInterval(cuenta);try{luz?.release()}catch(e){}luz=null}
+function empezar(){
+  alto();audio();if(A.voz==='Sí')hablar(tema);
+  try{navigator.wakeLock?.request('screen').then(l=>{if(fase==='jugando')luz=l;else l.release()}).catch(()=>{})}catch(e){}
+  const [a,b]=TIEMPO[A.tiempo];dura=(a+Math.random()*(b-a))*1000;
+  tope=dura*(.6+Math.random()*.4); // la tensión máxima llega en un punto sorpresa
+  inicio=performance.now();n=0;ver('jugando');late();
+}
+function late(){
+  const e=performance.now()-inicio;if(e>=dura)return explota();
+  const h=Math.min(1,e/tope);calor(h);tic(n++,h);
+  if(!quieto.matches){const r=2+h*9,s=1+.03+h*.07;$('cuerpo').style.transformOrigin='160px 150px';
+    $('cuerpo').animate([{transform:'none'},{transform:`scale(${s}) rotate(${n%2?r:-r}deg)`},{transform:'none'}],{duration:Math.min(260,1000-820*h)})}
+  timer=setTimeout(late,Math.min(950-800*Math.pow(h,.8),dura-e));
+}
+function explota(){alto();callar();boom();try{navigator.vibrate?.([400,80,400])}catch(e){}ver('pum');t2=setTimeout(()=>{nuevoReto();ver('reto')},1900)}
+function pintaReto(){
+  const [c,x]=reto,[t,s]=x.split('|');$('tipo').textContent=c==='Trabalenguas'?'Di este trabalenguas sin trabarte':c;
+  document.querySelectorAll('.r').forEach(e=>e.textContent=t);$('crono').hidden=!s;$('crono').textContent=`Contar ${s} segundos`;$('crono').disabled=false;
+}
+function nuevoReto(){clearInterval(cuenta);reto=saca(RETOS,A.retos,'r');pintaReto();callar();if(A.voz==='Sí')leeReto()}
+function leeReto(){hablar((reto[0]==='Trabalenguas'?'Di este trabalenguas. ':'Tu reto es: ')+reto[1].split('|')[0])}
+$('empezar').onclick=empezar;
+$('cambiar').onclick=nuevoTema;
+$('parar').onclick=()=>{alto();callar();calor(0);ver('listo')};
+$('otro').onclick=()=>{audio();nuevoReto()};
+$('oir').onclick=leeReto;
+$('sigue').onclick=()=>{alto();callar();calor(0);nuevoTema();ver('listo');$('empezar').focus({preventScroll:true})};
+$('crono').onclick=()=>{
+  audio();let s=+reto[1].split('|')[1];$('crono').disabled=true;$('crono').textContent=s;tono(900,800,.08,.6,'square');
+  cuenta=setInterval(()=>{s--;$('crono').textContent=s||'¡Tiempo!';if(s)tono(900,800,.08,.6,'square');else{clearInterval(cuenta);[520,660,880].forEach((f,i)=>tono(f,f,.25,.6,'triangle',i*.13));setTimeout(()=>{if($('crono').textContent==='¡Tiempo!')pintaReto()},2000)}},1000);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&fase==='jugando')$('parar').click()});
+// ---- ajustes
+const GR=[['temas','Temas que salen',Object.keys(TEMAS),1],['retos','Tipos de reto',Object.keys(RETOS),1],['tiempo','Cuánto tarda en explotar',Object.keys(TIEMPO)],['son','Sonido de la cuenta',SON],['voz','Leer en voz alta el tema y el reto',['Sí','No']]];
+const on=(k,o)=>Array.isArray(A[k])?A[k].includes(o):A[k]===o;
+$('ops').innerHTML=GR.map(([k,t,os])=>`<fieldset><legend>${t}</legend><div class="ops">${os.map(o=>`<button data-k="${k}" data-o="${o}">${o}${k==='tiempo'?` (${TIEMPO[o].join(' a ')} s)`:''}</button>`).join('')}</div></fieldset>`).join('');
+const pinta=()=>$('ops').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',on(b.dataset.k,b.dataset.o)));
+$('ops').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const {k,o}=b.dataset;
+  if(Array.isArray(A[k])){const l=on(k,o)?A[k].filter(x=>x!==o):[...A[k],o];if(l.length)A[k]=l;if(k==='temas')nuevoTema()}
+  else A[k]=o;
+  if(k==='son'){audio();[0,1,2].forEach(i=>setTimeout(()=>tic(i,.2),i*350))}
+  pinta();try{localStorage.setItem('papa',JSON.stringify(A))}catch(e){}
+};
+$('ajustes').onclick=()=>{pinta();$('panel').showModal()};
+$('cerrar').onclick=()=>$('panel').close();
+// ---- pantalla completa (donde el aparato lo permite)
+const D=document,pide=root.requestFullscreen||root.webkitRequestFullscreen;
+$('llena').hidden=!pide||!(D.fullscreenEnabled||D.webkitFullscreenEnabled)||matchMedia('(display-mode:standalone)').matches;
+$('llena').onclick=()=>{try{if(D.fullscreenElement||D.webkitFullscreenElement)(D.exitFullscreen||D.webkitExitFullscreen).call(D);else pide.call(root)?.catch?.(()=>{})}catch(e){}};
+D.addEventListener('fullscreenchange',()=>$('llena').textContent=D.fullscreenElement?'Salir de pantalla completa':'Pantalla completa');
+// ---- dibujo de la explosión
+const est=(p,r,q,f)=>`<polygon fill="${f}" points="${Array.from({length:p*2},(_,i)=>{const a=i*Math.PI/p,d=(i%2?q:r)*(i%4?1:.9);return (200+Math.cos(a)*d).toFixed(1)+','+(200+Math.sin(a)*d).toFixed(1)}).join(' ')}"/>`;
+$('rayos').innerHTML=est(14,198,138,'#ee3a1c')+est(14,166,112,'#ff8a1f')+est(12,130,88,'#ffc21a');
+// ---- arranque
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({tema,reto,enReto:fase==='reto'||fase==='pum'}));
+const arranca=d=>{if(d?.tema)ponTema(d.tema);else nuevoTema();if(d?.enReto&&d.reto?.[1]){reto=d.reto;pintaReto();ver('reto')}else ver('listo')};
+hot?.ready?hot.ready(arranca):arranca(hot?.data);
+}
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Botón ruidoso</title>
+<meta name="description" content="Un botón gigante que suena, y un vs que marca quién presionó primero.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffcf24,#3b1460);--ink:light-dark(#2b0d3f,#fff3c9);--on:light-dark(#2b0d3f,#ffcf24);--onink:light-dark(#fff,#2b0d3f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.3 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip}
+main{flex:1;padding:20px 16px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:20px}
+h1{font-size:clamp(32px,8vw,48px);line-height:1.05;margin:0;text-align:center}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap">
+</head><body><style>
+body{display:flex;flex-direction:column}
+nav{display:flex;gap:8px;padding:10px 16px;width:100%;max-width:500px;margin:0 auto}
+nav button{flex:1;min-height:46px;border:0;border-radius:14px;background:transparent;color:var(--ink);font-size:16px;padding:4px}
+nav [aria-pressed=true]{background:var(--on);color:var(--onink)}
+[hidden]{display:none!important}
+</style>
+<nav id="modos" aria-label="Modo de juego"><button data-m="solo">Solo</button><button data-m="uno">Vs en 1 celular</button><button data-m="dos">Vs en 2 celulares</button></nav>
+<main id="solo">
+<h1>¡Presiona el botón!</h1>
+<style>
+#base{width:min(80vw,46vh,400px);min-width:220px;aspect-ratio:1;border-radius:50%;background:#2b0d3f;padding:7%;box-shadow:0 14px 0 #16052299}
+#boton{display:block;width:100%;height:88%;border:0;border-radius:50%;color:#fff;font-size:clamp(34px,10vw,56px);background:radial-gradient(ellipse at 38% 22%,#ff8a75,#f0263c 45%,#d3142f);box-shadow:0 26px 0 #8c0a22;transition:transform .06s,box-shadow .06s}
+#boton.on{transform:translateY(20px);box-shadow:0 6px 0 #8c0a22}
+#sonidos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:460px}
+#sonidos button{min-height:52px;padding:6px;border-radius:16px;border:3px solid var(--on);background:transparent;color:var(--ink)}
+#sonidos [aria-pressed=true]{background:var(--on);color:var(--onink)}
+</style>
+<div id="base"><button id="boton">¡Dale!</button></div>
+<div id="sonidos" role="group" aria-label="Elige el sonido"></div>
+</main>
+<style>
+#duelo{flex:1;min-height:440px;display:flex;flex-direction:column}
+.lado{flex:1;border:0;width:100%;color:#fff;font-size:clamp(30px,9vw,54px);line-height:1.1;padding:12px;touch-action:none}
+.lado small{display:block;font-size:18px;margin-top:8px}
+#j0{background:#1557d6}#j1{background:#d3142f}
+.uno #j0{transform:rotate(180deg)}
+.lado.pierde{filter:brightness(.4)}
+.lado.gana{background:#19c463!important;color:#06280f}
+#barra{background:var(--bg);padding:12px 16px;text-align:center}
+#reinicia{min-height:56px;border:0;border-radius:16px;background:var(--on);color:var(--onink);width:100%;max-width:460px;font-size:20px}
+#reinicia:disabled{opacity:.4}
+#msg{margin:0 0 8px}
+</style>
+<section id="duelo" hidden>
+<button class="lado" id="j0"></button>
+<div id="barra"><p id="msg" role="status"></p><button id="reinicia">Reiniciar</button></div>
+<button class="lado" id="j1"></button>
+</section>
+<script src="../lib/peerjs.min.js"></script>
+<script src="../lib/sala.js" data-juego="boton"></script>
+<script>{
+const $=i=>document.getElementById(i),b=$('boton');
+let ac,out,sel='Bocina';
+function init(){
+  if(ac)return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  out=ac.createDynamicsCompressor();out.connect(ac.destination);
+}
+// tono: forma, frecuencia inicial y final, inicio, duración, volumen
+function tono(f,a,z,t,d,v){
+  const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;
+  o.type=f;o.frequency.setValueAtTime(a,s);o.frequency.exponentialRampToValueAtTime(z,s+d);
+  g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.01);
+  g.gain.setValueAtTime(v,s+d*.6);g.gain.exponentialRampToValueAtTime(.0001,s+d);
+  o.connect(g).connect(out);o.start(s);o.stop(s+d+.02);
+}
+function campana(){
+  [[1,.5],[2.76,.3],[5.4,.15]].forEach(([m,v])=>{
+    const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime;
+    o.frequency.value=880*m;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+1.6/Math.sqrt(m));
+    o.connect(g).connect(out);o.start(s);o.stop(s+1.7);
+  });
+}
+const S={
+  'Bocina':()=>[311,392,466].forEach(f=>tono('sawtooth',f,f,0,.7,.25)),
+  'Error':()=>[110,116].forEach(f=>tono('square',f,f,0,.8,.3)),
+  'Campana':campana,
+  'Robot':()=>[600,900,500,1100,700].forEach((f,i)=>tono('square',f,f*1.3,i*.1,.09,.2)),
+  'Pedo':()=>{for(let i=0;i<16;i++)tono('sawtooth',130-i*4+Math.random()*30,60,i*.04,.045,.5)},
+  'Sorpresa':()=>{const k=Object.keys(S).slice(0,5);S[k[Math.floor(Math.random()*5)]]()}
+};
+function suena(){init();const p=()=>S[sel]();ac.state==='running'?p():ac.resume().then(p).catch(()=>{})}
+function baja(){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),160);try{navigator.vibrate?.(60)}catch(e){}}
+b.addEventListener('click',()=>{baja();suena()});
+function pinta(){for(const x of $('sonidos').children)x.setAttribute('aria-pressed',x.textContent===sel)}
+$('sonidos').innerHTML=Object.keys(S).map(k=>`<button>${k}</button>`).join('');
+$('sonidos').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;sel=x.textContent;pinta();baja();suena()});
+pinta();
+
+// ---------- Vs: el primero que presiona anula al otro ----------
+let modo='solo',gana=-1,activo=false,msg='';   // gana: -1 nadie, 0 u 1 el lado ganador, 2 confirmando
+function ver(){
+  $('duelo').className=modo;
+  $('j0').hidden=modo==='dos';
+  for(const i of[0,1]){
+    const l=$('j'+i),pierde=!activo||(gana>=0&&gana<2&&gana!==i);
+    l.classList.toggle('pierde',pierde);l.classList.toggle('gana',gana===i);
+    l.textContent=gana===2?'…':gana===i?'¡Primero!':gana>=0?'Bloqueado':modo==='uno'?(i?'Rojo':'Azul'):activo?'¡Presiona!':'Espera';
+  }
+  $('msg').textContent=gana===2?'':gana>=0?(modo==='uno'?'Presionó antes: '+(gana?'rojo':'azul'):gana?'Presionaste antes que tu rival':'Tu rival presionó antes'):msg;
+  $('reinicia').disabled=gana<0||gana===2;
+}
+function presiona(i){
+  if(!activo||gana!==-1)return;
+  if(modo==='dos')return toca();
+  gana=i;ver();baja();suena();
+}
+for(const i of[0,1]){
+  $('j'+i).addEventListener('pointerdown',e=>{e.preventDefault();presiona(i)});
+  $('j'+i).addEventListener('keydown',e=>{if(!e.repeat&&(e.key===' '||e.key==='Enter')){e.preventDefault();presiona(i)}});
+}
+$('reinicia').addEventListener('click',()=>{
+  if(modo==='dos'){ronda(vuelta+1);sync()}else{gana=-1;ver()}
+});
+
+// ---------- Dos celulares (lib/sala.js) ----------
+// Las horas de ambos toques se comparan en el reloj del primer celular;
+// el segundo calcula la diferencia de relojes, así el internet no decide quién gana.
+let room=null,buscando=false,falla=false,rival,yo={},vuelta=1,lider=true,dif=0,mejor=Infinity,espera=0;
+function manda(p){Object.assign(yo,p);room?.presence(p).catch(()=>{})}
+function ronda(n){vuelta=n;gana=-1;clearTimeout(espera);manda({r:n,toque:null})}
+function toca(){
+  manda({toque:Date.now()+(lider?0:dif)});
+  gana=2;ver();baja();suena();
+  // margen corto por si el rival presionó un instante antes y su aviso viene en camino
+  clearTimeout(espera);espera=setTimeout(()=>{if(gana===2){gana=1;ver()}},350);
+}
+function nadie(m){activo=false;gana=-1;clearTimeout(espera);msg=m;ver()}
+function sync(){
+  if(modo!=='dos')return;
+  if(falla)return nadie('Falta el código. Toquen «Solo» y otra vez «Vs en 2 celulares», o jueguen en 1 celular.');
+  const todos=room?room.peers():[],mio=todos.find(p=>p.sameTab);
+  if(!mio)return nadie('Conectando…');
+  const js=todos.filter(p=>p.sameTab||p.presence.play)
+    .map(p=>({id:p.peer,t:p.sameTab?yo.t:Number(p.presence.t)||0,d:p.presence}))
+    .sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));
+  const k=js.findIndex(j=>j.id===mio.peer),op=k<2?js[1-k]:null,id=op?op.id:null;
+  if(id!==rival){
+    rival=id;lider=k===0;dif=0;mejor=Infinity;
+    manda({vs:id,ping:null,pong:null});ronda(1);
+  }
+  if(!op)return nadie(k>1?'Ya hay dos jugando. Espera tu turno.':'Abre esta página en el otro celular, elige este modo y escribe el mismo código.');
+  activo=true;msg='¡Rival conectado!';
+  const o=op.d.vs===mio.peer?op.d:{};
+  // medir diferencia de relojes
+  if(lider&&o.ping&&yo.pong?.s!==o.ping)manda({pong:{s:o.ping,a:Date.now()}});
+  if(!lider&&o.pong&&o.pong.s===yo.ping&&!yo.visto){
+    const ida=Date.now()-yo.ping;yo.visto=true;
+    if(ida<mejor){mejor=ida;dif=Number(o.pong.a)-(yo.ping+ida/2)||0}
+  }
+  if(Number.isSafeInteger(o.r)&&o.r>vuelta)ronda(o.r);
+  if(o.r===vuelta&&typeof o.toque==='number'){
+    const mia=typeof yo.toque==='number'&&(yo.toque<o.toque||(yo.toque===o.toque&&lider));
+    clearTimeout(espera);gana=mia?1:0;
+  }
+  ver();
+}
+setInterval(()=>{if(modo==='dos'&&room&&rival&&!lider){yo.visto=false;manda({ping:Date.now()})}},1000);
+async function conecta(){
+  if(room||buscando)return;buscando=true;falla=false;
+  try{room=await Sala.abrir()}catch(e){room=null}
+  buscando=false;
+  if(!room){falla=true;return sync()}
+  if(modo==='dos')entra();
+  room.onPeers(sync);
+}
+function entra(){rival=undefined;yo={};manda({play:true,t:Date.now()});sync()}
+function cambia(m){
+  if(modo==='dos'&&m!=='dos'&&room)manda({play:null});
+  const antes=modo;modo=m;clearTimeout(espera);
+  for(const x of $('modos').children)x.setAttribute('aria-pressed',x.dataset.m===m);
+  $('solo').hidden=m!=='solo';$('duelo').hidden=m==='solo';
+  if(m===antes)return;
+  gana=-1;
+  if(m==='uno'){activo=true;msg='Gana quien presione primero';ver()}
+  if(m==='dos'){if(room&&!falla)entra();else{conecta();sync()}}
+}
+$('modos').addEventListener('click',e=>{
+  const x=e.target.closest('button');if(!x)return;
+  init();ac.resume().catch(()=>{});
+  if(x.dataset.m!==modo)cambia(x.dataset.m);
+});
+cambia('solo');
+}</script></body></html>
