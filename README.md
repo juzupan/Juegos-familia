@@ -7,7 +7,7 @@ Juegos de fiesta para todas las edades, con palabras y temas de Guatemala. Toca 
 | [**La papa caliente**](https://juzupan.github.io/Juegos-familia/papa-caliente/) | Digan algo del tema y pasen la papa antes de que explote. A quien le toque, cumple un reto. | 1, en el centro de la mesa |
 | [**Mímica contra reloj**](https://juzupan.github.io/Juegos-familia/mimica/) | Actúa la palabra sin hablar y que tu equipo la adivine a tiempo. | 1 |
 | [**La familia dijo**](https://juzupan.github.io/Juegos-familia/familia-dijo/) | Dos equipos adivinan las respuestas más populares del tablero. | 2: pantalla y presentador |
-| [**Gran trivia familiar**](https://juzupan.github.io/Juegos-familia/trivia/) | Tablero de preguntas de cultura general por equipos, con 10 temas, dos rondas y una final con apuestas. | 2: pantalla y presentador, o 1 |
+| [**Gran trivia familiar**](https://juzupan.github.io/Juegos-familia/trivia/) | Tablero de preguntas de cultura general por equipos, con 10 temas, de 1 a 4 rondas que van creciendo y una final con apuestas. | 2: pantalla y presentador, o 1 |
 | [**Botón ruidoso**](https://juzupan.github.io/Juegos-familia/boton/) | Un botón que suena, y un vs para saber quién presionó primero. | 1 o 2 |
 
 ## Instalar La papa caliente como app
