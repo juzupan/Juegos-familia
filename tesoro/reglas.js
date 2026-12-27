@@ -73,5 +73,25 @@ const privado = (G, pid) => {
   const i = G.teams.findIndex(t => t.pid === pid);
   return { cards: G.teams[i].cards, opciones: i === G.resp ? opciones(G) : [], carta: G.fase === 'visto' && i === G.turno ? G.carta : -1 };
 };
-globalThis.Reglas = { nueva, reparte, juega, salta, publico, privado, cartas, opciones };
+// Revisan lo que llega de la mesa antes de dibujarlo. Devuelven una copia limpia, o null si algo no cuadra.
+const ent = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+const listaDe = (l, a, b, max) => Array.isArray(l) && l.length <= max && l.every(v => ent(v, a, b));
+function limpiaPublico(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.teams) || d.teams.length > 6 || !Array.isArray(d.hist)) return null;
+  const n = d.teams.length, equipo = v => ent(v, 0, n - 1), alguno = v => ent(v, -1, n - 1), trio = t => valida(d, t);
+  if (!['facil', 'detective'].includes(d.modo) || !['sala', 'turno', 'muestra', 'visto', 'fin'].includes(d.fase)) return null;
+  if (!Number.isSafeInteger(d.id) || !Number.isSafeInteger(d.seq) || !d.teams.every(t => t && typeof t.pid === 'string' && typeof t.name === 'string' && ent(t.n, 0, 18))) return null;
+  if (d.fase !== 'sala' && !(equipo(d.turno) && alguno(d.resp) && alguno(d.gana) && listaDe(d.pasan, 0, n - 1, 6))) return null;
+  if ((d.sus !== null && !trio(d.sus)) || (d.sol !== null && !trio(d.sol))) return null;
+  if ((d.fase === 'fin' && !d.sol) || (['muestra', 'visto'].includes(d.fase) && !d.sus) || (d.fase === 'muestra' && !equipo(d.resp))) return null;
+  const sala = d.fase === 'sala';
+  return { id: d.id, fase: d.fase, modo: d.modo, seq: d.seq, turno: sala ? 0 : d.turno, resp: sala ? -1 : d.resp, gana: sala ? -1 : d.gana, pasan: sala ? [] : [...d.pasan], sus: d.sus && [...d.sus], sol: d.sol && [...d.sol],
+    hist: d.hist.slice(0, 200).filter(h => h && equipo(h.t) && trio(h.sus) && (h.acusa === true || alguno(h.por))).map(h => ({ t: h.t, sus: [...h.sus], por: h.acusa === true ? -1 : h.por, acusa: h.acusa === true, ok: h.ok === true })),
+    teams: d.teams.map(t => ({ pid: t.pid.slice(0, 40), name: t.name.slice(0, 14), n: t.n, out: t.out === true })) };
+}
+function limpiaPrivado(d) {
+  if (!d || typeof d !== 'object' || !Number.isSafeInteger(d.id) || !Number.isSafeInteger(d.seq) || !listaDe(d.cards, 0, 17, 18) || !listaDe(d.opciones, 0, 17, 3) || !ent(d.carta, -1, 17)) return null;
+  return { id: d.id, seq: d.seq, cards: [...d.cards], opciones: [...d.opciones], carta: d.carta };
+}
+globalThis.Reglas = { nueva, reparte, juega, salta, publico, privado, cartas, opciones, limpiaPublico, limpiaPrivado };
 }

@@ -20,4 +20,6 @@ Se abre a pantalla completa y funciona sin internet después de la primera vez. 
 
 ## Jugar con varios aparatos
 
-*La familia dijo*, la *Gran trivia familiar*, *¿Quién se llevó el tesoro?* y el vs en 2 celulares del *Botón ruidoso* piden un código. Inventen una palabra y escriban la misma en todos los aparatos. Todos necesitan internet.
+*La familia dijo*, la *Gran trivia familiar*, *¿Quién se llevó el tesoro?* y el vs en 2 celulares del *Botón ruidoso* piden un código: una palabra con 3 números o más, igual en todos los aparatos. El botón **Inventar uno** les da uno difícil de adivinar. Todos necesitan internet.
+
+Quien sepa el código puede entrar a la partida, así que no lo publiquen y cámbienlo en cada fiesta.
