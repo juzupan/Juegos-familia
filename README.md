@@ -8,6 +8,7 @@ Juegos de fiesta para todas las edades, con palabras y temas de Guatemala. Toca 
 | [**Mímica contra reloj**](https://juzupan.github.io/Juegos-familia/mimica/) | Actúa la palabra sin hablar y que tu equipo la adivine a tiempo. | 1 |
 | [**La familia dijo**](https://juzupan.github.io/Juegos-familia/familia-dijo/) | Dos equipos adivinan las respuestas más populares del tablero. | 2: pantalla y presentador |
 | [**Gran trivia familiar**](https://juzupan.github.io/Juegos-familia/trivia/) | Tablero de preguntas de cultura general por equipos, con 10 temas, de 1 a 4 rondas que van creciendo y una final con apuestas. | 2: pantalla y presentador, o 1 |
+| [**¿Quién se llevó el tesoro?**](https://juzupan.github.io/Juegos-familia/tesoro/) | Juego de detectives: descubran quién fue, dónde lo escondió y qué usó. Con modo fácil y modo detective. | 3 o más: la mesa y un celular por equipo (2 a 6) |
 | [**Botón ruidoso**](https://juzupan.github.io/Juegos-familia/boton/) | Un botón que suena, y un vs para saber quién presionó primero. | 1 o 2 |
 
 ## Instalar La papa caliente como app
@@ -17,6 +18,6 @@ Juegos de fiesta para todas las edades, con palabras y temas de Guatemala. Toca 
 
 Se abre a pantalla completa y funciona sin internet después de la primera vez. Por ahora es el único juego que se instala así.
 
-## Jugar con dos aparatos
+## Jugar con varios aparatos
 
-*La familia dijo*, la *Gran trivia familiar* y el vs en 2 celulares del *Botón ruidoso* piden un código. Inventen una palabra y escriban la misma en los dos aparatos. Los dos necesitan internet.
+*La familia dijo*, la *Gran trivia familiar*, *¿Quién se llevó el tesoro?* y el vs en 2 celulares del *Botón ruidoso* piden un código. Inventen una palabra y escriban la misma en todos los aparatos. Todos necesitan internet.

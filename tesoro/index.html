@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>¿Quién se llevó el tesoro?</title>
+<meta name="description" content="Juego de detectives por equipos: descubran quién se llevó el tesoro, dónde lo escondió y qué usó.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--wall:#0f5553;--deep:#083634;--white:#fff;--ink:#12302f;--red:#e8452f;--peach:#ffd2bd;--sun:#ffe08a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--white);font:600 17px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Titan One",Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button,input{font:800 18px Nunito,system-ui,sans-serif;color:inherit;touch-action:manipulation}
+button{min-height:48px;border:0;border-radius:14px;padding:10px 18px;background:var(--deep);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.go{background:var(--red);color:#fff}.claro{background:var(--white);color:var(--ink)}
+.carta{display:block;background:var(--white);color:var(--ink);border-radius:14px;padding:5px;text-align:center;font-weight:800;line-height:1.15;overflow:hidden}
+.carta svg{display:block;width:100%;border-radius:10px}
+.carta span{display:block;padding:5px 0 3px;font-size:clamp(13px,3.6vw,16px)}
+.eq{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.35em;vertical-align:-.04em;border:2px solid #fff}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#menu{max-width:680px;margin:auto;padding:24px 18px 40px;text-align:center}
+#menu h1{font-size:clamp(38px,9.500vw,64px);margin:18px 0 10px}
+#menu p{font-size:18px;margin-bottom:20px}
+#menu .op{display:grid;gap:12px}
+#menu .op button{min-height:84px;text-align:left;padding:14px 22px;border-radius:18px}
+#menu .op b{display:block;font:400 26px/1.15 "Titan One",Nunito,sans-serif}
+.casa{width:100%;max-width:min(440px,46vh);margin:0 auto}
+.casa::before{content:"";display:block;aspect-ratio:5.500;background:var(--red);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.casa div{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:7px;background:var(--peach);margin:0 12px}
+.casa svg{display:block;width:100%}
+</style>
+<main id="menu">
+  <div class="casa"><div id="cuartos"></div></div>
+  <h1>¿Quién se llevó el tesoro?</h1>
+  <p>Desapareció algo valioso de la casona. Descubran quién fue, dónde lo escondió y qué usó.</p>
+  <div class="op">
+    <button class="claro" id="soyMesa"><b>Mesa</b>En el iPad, al centro. Abre este primero.</button>
+    <button class="go" id="soyEquipo"><b>Equipo</b>En un celular por equipo, con sus cartas secretas.</button>
+  </div>
+</main>
+
+<style>
+#mesa{min-height:100%;padding:14px max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px;max-width:1400px;margin:auto}
+#mesa header{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#mesa header h2{font-size:24px;margin-right:auto}
+.red{font-size:15px;font-weight:800}
+#lobby{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+#lobby h1{font-size:clamp(30px,4.500vw,50px);margin-bottom:14px}
+#lobby ol{margin:0 0 16px;padding-left:1.3em;font-size:19px}#lobby li{margin-bottom:6px}
+#lobby .cod{font:400 1.25em "Titan One",sans-serif;background:var(--white);color:var(--ink);border-radius:10px;padding:0 10px;white-space:nowrap}
+#lista{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;margin-bottom:16px}
+#lista button{background:var(--white);color:var(--ink)}
+.modo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.modo button{text-align:left;font-size:15px;line-height:1.3}.modo b{display:block;font-size:19px}
+.modo [aria-pressed=true]{background:var(--sun);color:var(--ink)}
+#reparte{width:100%;min-height:68px;font-size:24px}
+#ronda{flex:1;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(250px,1fr);gap:18px;align-items:stretch}
+#esc{background:var(--deep);border-radius:24px;padding:20px;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}
+#esc h1{font-size:clamp(28px,4vw,46px)}#esc p{font-size:20px;min-height:1.4em}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,210px));justify-content:center;gap:14px}
+.trio .carta span{font-size:clamp(14px,2vw,22px)}
+.trio .vacia{background:var(--wall);color:#fff;display:grid;place-items:center;aspect-ratio:1/1.2;font:400 clamp(16px,2vw,21px)/1.2 "Titan One",sans-serif;padding:10px}
+#lado{display:flex;flex-direction:column;gap:14px}
+#equipos{display:grid;gap:8px}
+#equipos div{display:flex;align-items:center;gap:6px;background:var(--deep);border-radius:12px;padding:9px 12px;font-weight:800;font-size:18px}
+#equipos small{margin-left:auto;font-size:14px;text-align:right}#equipos .va{background:var(--white);color:var(--ink)}
+#equipos .out{opacity:.65}
+.hist{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.35}
+.hist li{padding:8px 0;border-top:2px solid var(--deep)}.hist b:not(.eq){display:block}
+#histM{flex:1 1 180px;overflow:auto;height:0;min-height:120px}
+#todas{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
+#todas .carta{padding:3px;border-radius:9px}#todas svg{border-radius:7px}#todas span{font-size:clamp(9px,.95vw,14px);padding:2px 0 1px;letter-spacing:-.02em}
+@media(max-width:760px){#lobby,#ronda{grid-template-columns:minmax(0,1fr)}#lobby .casa{display:none}#todas{grid-template-columns:repeat(6,1fr)}#todas span{font-size:9px}#histM{height:auto;max-height:240px;flex:none}}
+@media(orientation:portrait) and (min-width:761px){#todas span{font-size:14px}#todas svg{width:80px;margin:auto}#ronda{grid-template-columns:minmax(0,1fr)}#histM{flex:none;height:210px}#equipos{grid-template-columns:1fr 1fr}}
+</style>
+<main id="mesa" hidden>
+  <header><h2>¿Quién se llevó el tesoro?</h2><span class="red" id="redM">Conectando…</span><button id="salta" hidden>Saltar</button><button id="otra" hidden>Nueva partida</button></header>
+  <section id="lobby">
+    <div class="casa"><div id="cuartos2"></div></div>
+    <div>
+      <h1>Junten a los detectives</h1>
+      <ol><li>Cada equipo abre este juego en su celular y toca <b>Equipo</b>.</li><li>Escriben el código <span class="cod" id="cod"></span></li><li>Cuando estén todos, repartan.</li></ol>
+      <div id="lista"></div>
+      <div class="modo"><button id="mFacil"><b>Fácil</b>12 cartas y la libreta se tacha sola</button><button id="mDet"><b>Detective</b>18 cartas y cada quien lleva sus notas</button></div>
+      <button class="go" id="reparte" disabled>Repartir cartas</button>
+    </div>
+  </section>
+  <section id="ronda" hidden>
+    <div id="esc" aria-live="polite"></div>
+    <div id="lado"><div id="equipos"></div><ul class="hist" id="histM"></ul></div>
+  </section>
+  <div id="todas" hidden></div>
+</main>
+
+<style>
+#cel{max-width:560px;margin:auto;padding:12px 14px calc(96px + env(safe-area-inset-bottom))}
+#cel header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-weight:800}
+#cel h1{font-size:30px;margin-bottom:8px}#cel h3{font-size:20px;margin:18px 0 8px}
+#entra{text-align:center;padding-top:8vh}#entra input{width:100%;font-size:26px;text-align:center;padding:14px;border:0;border-radius:16px;background:#fff;color:var(--ink);margin:16px 0 12px}
+#entra button{width:100%;min-height:64px;font-size:22px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+button.carta{position:relative;width:100%;min-height:0;font:800 16px/1.15 Nunito,sans-serif}
+.carta[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 4px var(--sun)}
+.carta.x svg{opacity:.3}.carta.x span{text-decoration:line-through;text-decoration-thickness:2px}
+.carta i{position:absolute;inset:5px 5px auto;aspect-ratio:1;display:grid;place-items:center;font:400 54px/1 "Titan One",sans-serif;color:var(--red);pointer-events:none}
+.carta i.d{color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+.mano{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}.mano .carta span{font-size:13px}
+.aviso{background:var(--deep);border-radius:20px;padding:18px;text-align:center}.aviso .una{width:min(62%,230px);margin:14px auto}
+.aviso .carta span{font-size:20px}.aviso .g3 .carta span{font-size:14px}.aviso button:not(.carta){width:100%;margin-top:10px;min-height:58px}
+.barra{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:16px;padding:8px;border-radius:20px;background:var(--deep);z-index:2}
+.barra button{min-height:58px}
+#tabs{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--deep);z-index:3}
+#tabs button{background:var(--wall);min-height:54px}#tabs [aria-pressed=true]{background:#fff;color:var(--ink)}
+#conf{border:0;border-radius:24px;padding:22px 18px;width:min(92vw,420px);background:var(--wall);color:#fff;text-align:center}
+#conf::backdrop{background:#000b}#conf p{margin:10px 0 14px}#conf button{width:100%;margin-top:10px;min-height:56px}
+</style>
+<main id="cel" hidden>
+  <header><span id="yoSoy"></span><span class="red" id="redC">Conectando…</span></header>
+  <form id="entra"><h1>¿Cómo se llama su equipo?</h1><p>Puede ser una persona o varias con un solo celular.</p><input id="nombre" maxlength="14" autocomplete="off" placeholder="Los sabuesos" aria-label="Nombre del equipo"><button class="go">Entrar</button></form>
+  <div id="jugada" hidden></div>
+  <div id="libreta" hidden></div>
+  <nav id="tabs" hidden><button data-t="jugada">Jugada</button><button data-t="libreta">Libreta</button></nav>
+</main>
+<dialog id="conf"><h2 id="cT"></h2><p id="cP"></p><div class="g3" id="cC"></div><button class="go" id="cSi"></button><button id="cNo">Mejor no</button></dialog>
+
+<script src="../lib/peerjs.min.js"></script>
+<script src="../lib/sala.js" data-juego="tesoro"></script>
+<script src="reglas.js"></script>
+<script src="cartas.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), { C, grupos, frase } = Cartas, R = Reglas;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const guarda = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const COL = ['#ff8a5c', '#5cc8e8', '#ffd23f', '#e07be0', '#8fdc6a', '#a9b4ff'];
+const eq = (t, i) => `<b class="eq" style="background:${COL[i]}"></b>${esc(t.name)}`;
+const carta = (c, tag = 'div', at = '', cl = '', x = '') => `<${tag} class="carta ${cl}" ${at}>${C[c].svg}${x}<span>${C[c].n}</span></${tag}>`;
+const pone = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
+const hist = P => P.hist.map(h => `<li><b>${eq(P.teams[h.t], h.t)}</b>${h.acusa ? 'Acusó: ' : ''}${frase(h.sus)}. ${h.acusa ? (h.ok ? '¡Acertó!' : 'Falló.') : h.por < 0 ? 'Nadie enseñó.' : 'Enseñó el equipo ' + esc(P.teams[h.por].name) + '.'}</li>`).join('');
+
+let ac;
+const nota = (f, t = 0, d = .18, tipo = 'triangle') => { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), a = ac.currentTime + t; o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(.25, a + .02); g.gain.exponentialRampToValueAtTime(.0001, a + d); o.connect(g).connect(ac.destination); o.start(a); o.stop(a + d + .05); };
+const suena = k => ({ turno: () => [523, 659].forEach((f, i) => nota(f, i * .12)), pregunta: () => [330, 311, 294].forEach((f, i) => nota(f, i * .14)), carta: () => nota(880, 0, .12), mal: () => [220, 165].forEach((f, i) => nota(f, i * .25, .4, 'sawtooth')), gana: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => nota(f, i * .14, .3)) })[k]?.();
+const despierta = () => { try { ac ??= new (window.AudioContext || webkitAudioContext)(); ac.resume(); } catch (e) {} luz(); };
+const luz = () => { try { navigator.wakeLock?.request('screen').catch(() => {}); } catch (e) {} };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && room) luz(); });
+
+function pregunta(t, p, cs, si, fn) {
+  $('cT').textContent = t; $('cP').textContent = p; $('cSi').textContent = si;
+  $('cC').innerHTML = cs.map(c => carta(c)).join('');
+  $('cSi').onclick = () => { $('conf').close(); fn(); };
+  $('conf').showModal();
+}
+$('cNo').onclick = () => $('conf').close();
+$('cuartos').innerHTML = $('cuartos2').innerHTML = [6, 7, 11, 8, 9, 10].map(c => C[c].svg).join('');
+
+let room;
+async function entraSala(rol) {
+  despierta();
+  try { room = await Sala.abrir({ rol }); } catch (e) { room = null; }
+  if (room) $('menu').hidden = true;
+  return room;
+}
+
+/* ---------- Mesa ---------- */
+$('soyMesa').onclick = async () => {
+  if (!await entraSala('anfitrion')) return;
+  $('mesa').hidden = false;
+  let G = lee('tesoroMesa', null), linea = new Set(), ok = false, ultimo = '';
+  if (!G?.teams) G = R.nueva();
+  $('cod').textContent = lee2('juegosFamiliaCodigo');
+  const manda = () => {
+    room.emit('mesa', R.publico(G));
+    G.teams.forEach(t => room.emit('mano', { para: t.pid, id: G.id, seq: G.seq, ...R.privado(G, t.pid) }));
+  };
+  const cambia = () => { guarda('tesoroMesa', G); manda(); pinta(); };
+  room.on('hola', ({ data: d }) => {
+    if (!d || typeof d.pid !== 'string' || typeof d.name !== 'string') return;
+    const name = d.name.trim().slice(0, 14) || 'Equipo', t = G.teams.find(t => t.pid === d.pid);
+    if (t) { if (G.fase === 'sala' && t.name !== name) { t.name = name; G.seq++; cambia(); } else manda(); }
+    else if (G.fase === 'sala' && G.teams.length < 6) { G.teams.push({ pid: d.pid, name, cards: [], out: false }); G.seq++; suena('carta'); cambia(); }
+    else manda();
+  });
+  room.on('jugada', ({ data: d }) => { if (d && R.juega(G, d.pid, d)) cambia(); else manda(); });
+  room.onPeers(({ peers }) => { linea = new Set(peers.map(p => p.presence?.pid).filter(Boolean)); pinta(); });
+  room.onConnection(v => { ok = v; pinta(); if (v) manda(); });
+  setInterval(manda, 2000);
+
+  $('mFacil').onclick = () => { G.modo = 'facil'; G.seq++; cambia(); };
+  $('mDet').onclick = () => { G.modo = 'detective'; G.seq++; cambia(); };
+  $('lista').onclick = e => { const b = e.target.closest('button'); if (b) { G.teams.splice(+b.dataset.i, 1); G.seq++; cambia(); } };
+  $('reparte').onclick = () => { despierta(); if (R.reparte(G)) cambia(); };
+  $('salta').onclick = () => {
+    const m = G.fase === 'muestra', t = G.teams[m ? G.resp : G.turno].name, s = G.seq;
+    pregunta(m ? `¿Enseñar por el equipo ${t}?` : `¿Saltar al equipo ${t}?`, m ? 'El juego enseña una de sus cartas al azar.' : 'Pierde este turno y sigue el próximo equipo.', [], m ? 'Enseñar' : 'Saltar', () => { if (s === G.seq && R.salta(G)) cambia(); });
+  };
+  $('otra').onclick = () => {
+    const f = () => { const s = G.seq + 1; G = R.nueva(G.teams, G.modo); G.seq = s; cambia(); };
+    G.fase === 'fin' ? f() : pregunta('¿Empezar otra partida?', 'Se pierde la partida actual. Los equipos se quedan.', [], 'Nueva partida', f);
+  };
+
+  function pinta() {
+    const s = G.fase === 'sala', P = R.publico(G), T = G.teams, y = T[G.turno];
+    $('redM').textContent = ok ? '' : 'Conectando…';
+    $('lobby').hidden = !s; $('ronda').hidden = $('todas').hidden = $('otra').hidden = s;
+    $('salta').hidden = s || G.fase === 'fin'; $('salta').textContent = G.fase === 'muestra' ? 'Enseñar por ellos' : 'Saltar turno';
+    if (s) {
+      pone($('lista'), T.map((t, i) => `<button data-i="${i}" aria-label="Quitar a ${esc(t.name)}">${eq(t, i)} ✕</button>`).join('') || '<p>Todavía no hay equipos. Se necesitan de 2 a 6.</p>');
+      $('mFacil').setAttribute('aria-pressed', G.modo === 'facil'); $('mDet').setAttribute('aria-pressed', G.modo !== 'facil');
+      $('reparte').disabled = T.length < 2;
+      return;
+    }
+    let h, p, tr = G.sus;
+    if (G.fase === 'turno') { h = `Turno de ${esc(y.name)}`; p = 'Escojan en su celular a quién investigar.'; if (G.acus) p = `El equipo ${esc(T[G.acus.t].name)} acusó y falló. Ya no puede acusar.`; }
+    if (G.fase === 'muestra') { h = frase(G.sus); p = `El equipo ${esc(T[G.resp].name)} tiene al menos una. Le toca enseñarla en secreto.`; }
+    if (G.fase === 'visto') { h = frase(G.sus); p = G.resp < 0 ? '¡Nadie enseñó ninguna carta!' : `El equipo ${esc(T[G.resp].name)} le enseñó una carta al equipo ${esc(y.name)}.`; }
+    if (G.fase === 'fin') { tr = G.sol; h = G.gana < 0 ? 'El ladrón se escapó' : `¡Ganó el equipo ${esc(T[G.gana].name)}!`; p = (G.gana < 0 ? 'Nadie acertó. ' : '') + frase(G.sol) + '.'; }
+    pone($('esc'), `<h1>${h}</h1><div class="trio">${tr ? tr.map(c => carta(c)).join('') : grupos.map(g => `<div class="carta vacia">${g}</div>`).join('')}</div><p>${p}</p>${G.pasan.length && G.resp >= 0 ? `<p>Sin ninguna de las tres: ${G.pasan.map(i => esc(T[i].name)).join(', ')}.</p>` : ''}`);
+    pone($('equipos'), T.map((t, i) => `<div class="${i === G.turno && G.fase !== 'fin' ? 'va' : ''} ${t.out ? 'out' : ''}"><span>${eq(t, i)}</span><small>${!linea.has(t.pid) ? 'Sin conexión' : t.out ? 'Ya no acusa' : t.cards.length + ' cartas'}</small></div>`).join(''));
+    pone($('histM'), hist(P) || '<li>Aquí irán quedando las preguntas de todos.</li>');
+    const n = R.cartas(G.modo).flat(); $('todas').style.gridTemplateColumns = innerWidth > 760 ? `repeat(${innerWidth > 1000 ? n.length : n.length < 18 ? 6 : 9},minmax(0,1fr))` : '';
+    pone($('todas'), n.map(c => carta(c)).join(''));
+    const k = G.id + G.fase + G.seq;
+    if (ultimo && k !== ultimo) suena(G.fase === 'fin' ? (G.gana < 0 ? 'mal' : 'gana') : G.fase === 'turno' ? (G.acus && !G.sus ? 'mal' : 'turno') : G.fase === 'muestra' ? 'pregunta' : 'carta');
+    ultimo = k;
+  }
+  addEventListener('resize', pinta);
+  pinta();
+};
+function lee2(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+
+/* ---------- Celular ---------- */
+$('soyEquipo').onclick = async () => {
+  if (!await entraSala('invitado')) return;
+  $('cel').hidden = false;
+  const pid = lee('tesoroPid', null) || Math.random().toString(36).slice(2) + Date.now().toString(36);
+  guarda('tesoroPid', pid);
+  let name = '', P = null, H = null, sel = [-1, -1, -1], tab = 'jugada', acuso = false, tapa = false, notas = {}, partida = 0, visto = 0, enviado = -1, antes = '';
+  $('nombre').value = lee('tesoroNombre', '');
+  const hola = () => name && room.emit('hola', { pid, name });
+  const yo = () => P ? P.teams.findIndex(t => t.pid === pid) : -1;
+  room.presence({ pid });
+  room.onConnection(ok => { $('redC').textContent = ok ? '' : 'Conectando…'; if (ok) hola(); });
+  setInterval(() => { if (yo() < 0) hola(); if (Date.now() - visto > 7000) $('redC').textContent = 'Buscando la mesa…'; }, 2000);
+  $('entra').onsubmit = e => { e.preventDefault(); const v = $('nombre').value.trim(); if (!v) return $('nombre').focus(); name = v; guarda('tesoroNombre', v); $('nombre').blur(); hola(); pinta(); };
+  room.on('mesa', ({ data }) => {
+    visto = Date.now(); $('redC').textContent = ''; P = data;
+    if (yo() >= 0 && !name) name = P.teams[yo()].name;
+    if (P.id !== partida) { partida = P.id; const g = lee('tesoroNotas', {}); notas = g.id === partida ? g.n : {}; sel = [-1, -1, -1]; H = null; tab = 'jugada'; }
+    pinta();
+  });
+  room.on('mano', ({ data: d }) => {
+    if (d?.para !== pid || !P || d.id !== P.id) return;
+    H = d;
+    let c = 0; const fija = x => { if (x >= 0 && notas[x] !== 'x') { notas[x] = 'x'; c = 1; } };
+    if (P.modo === 'facil') { H.cards.forEach(fija); fija(H.carta); }
+    else if (!notas.lista) { H.cards.forEach(fija); notas.lista = 1; c = 1; }
+    if (c) guarda('tesoroNotas', { id: partida, n: notas });
+    pinta();
+  });
+  const juega = j => { if (enviado === P.seq) return; const s = enviado = P.seq; room.emit('jugada', { ...j, pid, seq: s }); setTimeout(() => { if (P.seq === s) { enviado = -1; pinta(); } }, 3000); pinta(); };
+
+  function pinta() {
+    const i = yo(), dentro = !!P && i >= 0 && P.fase !== 'sala';
+    $('yoSoy').innerHTML = i >= 0 ? eq(P.teams[i], i) : esc(name);
+    $('entra').hidden = !!name; $('tabs').hidden = !dentro;
+    $('jugada').hidden = !name || (dentro && tab !== 'jugada'); $('libreta').hidden = !dentro || tab !== 'libreta';
+    document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tab));
+    if (!name) return;
+    if (!dentro) return pone($('jugada'), `<div class="aviso"><h1>${!P ? 'Buscando la mesa' : i >= 0 ? '¡Ya están dentro!' : P.fase === 'sala' && P.teams.length < 6 ? 'Entrando…' : P.fase === 'sala' ? 'La mesa está llena' : 'Hay una partida en curso'}</h1><p>${!P ? 'Revisen que el iPad esté abierto en Mesa y que el código sea el mismo.' : i >= 0 ? 'Cuando la mesa reparta, aquí verán sus cartas. Que nadie más las vea.' : P.fase === 'sala' ? 'Pueden jugar hasta 6 equipos.' : 'Entrarán solos cuando empiece la próxima.'}</p></div>`);
+    if (!H) return pone($('jugada'), '<div class="aviso"><h1>Repartiendo…</h1></div>');
+    const T = P.teams, mio = P.turno === i, espera = enviado === P.seq ? 'disabled' : '', fresco = H.seq === P.seq;
+    const elige = () => `${R.cartas(P.modo).map((g, k) => `<h3>${grupos[k]}</h3><div class="g3">${g.map(c => carta(c, 'button', `data-sel="${c}" aria-pressed="${sel[k] === c}"`, notas[c] === 'x' ? 'x' : '')).join('')}</div>`).join('')}<div class="barra">${acuso || P.fase === 'visto' ? `<button class="go" data-a="acusa" ${sel.includes(-1) ? 'disabled' : espera}>Acusar</button><button data-a="noacusa">Volver</button>` : `<button class="claro" data-a="pregunta" ${sel.includes(-1) ? 'disabled' : espera}>Preguntar</button><button class="go" data-a="acusar" ${sel.includes(-1) ? 'disabled' : espera}>Acusar</button>`}</div>`;
+    let h = '';
+    if (P.fase === 'fin') h = `<div class="aviso"><h1>${P.gana === i ? '¡Resolvieron el caso!' : P.gana < 0 ? 'El ladrón se escapó' : `Ganó el equipo ${esc(T[P.gana].name)}`}</h1><p>${frase(P.sol)}.</p><div class="g3" style="margin-top:14px">${P.sol.map(c => carta(c)).join('')}</div></div>`;
+    else if (P.fase === 'muestra' && P.resp === i && fresco) h = `<div class="aviso"><h1>Enseñen una carta</h1><p>Solo la verá el equipo ${esc(T[P.turno].name)}. Toquen cuál:</p><div class="g3" style="margin-top:14px">${H.opciones.map(c => carta(c, 'button', `data-muestra="${c}" ${espera}`)).join('')}</div></div>`;
+    else if (mio && P.fase === 'turno') h = `<h1>¡Es su turno!</h1><p>Escojan una carta de cada grupo.</p>${elige()}`;
+    else if (mio && P.fase === 'visto' && acuso) h = `<h1>¿A quién acusan?</h1><p>Si fallan, ya no podrán volver a acusar.</p>${elige()}`;
+    else if (mio && P.fase === 'visto' && fresco) h = `<div class="aviso">${H.carta >= 0 ? `<h1>Carta del equipo ${esc(T[P.resp].name)}</h1><div class="una">${carta(H.carta)}</div><p>${P.modo === 'facil' ? 'Ya quedó tachada en su libreta: no es parte del misterio.' : 'No es parte del misterio. Márquenla en su libreta.'}</p>` : '<h1>Nadie enseñó nada</h1><p>Ningún otro equipo tiene esas cartas. ¿Las tienen ustedes, o son la solución?</p>'}<button class="claro" data-a="pasa" ${espera}>Terminar turno</button><button class="go" data-a="abreacusa">Quiero acusar</button></div>`;
+    else if (mio) h = `<div class="aviso"><h1>Esperen un momento</h1><p>${P.resp >= 0 ? 'El equipo ' + esc(T[P.resp].name) + ' está escogiendo qué carta enseñarles.' : ''}</p></div>`;
+    else h = `<div class="aviso"><h1>Turno de ${esc(T[P.turno].name)}</h1><p>${P.sus ? frase(P.sus) + '.' : 'Pongan atención a lo que pregunte.'}</p>${T[i].out ? '<p>Ustedes ya no pueden acusar, pero sigan enseñando cartas.</p>' : ''}</div>`;
+    h += `<h3>Sus cartas secretas</h3>${tapa ? '' : `<div class="mano">${H.cards.map(c => carta(c)).join('')}</div>`}<button data-a="tapa" style="margin-top:10px">${tapa ? 'Ver mis cartas' : 'Ocultar mis cartas'}</button>${P.hist.length ? `<h3>Lo que han preguntado</h3><ul class="hist">${hist(P)}</ul>` : ''}`;
+    pone($('jugada'), h);
+    pone($('libreta'), `<h1>Libreta</h1><p>${P.modo === 'facil' ? 'Se tacha sola con las cartas que ven. ' : 'Solo sus cartas ya están tachadas. '}Toquen para poner ✕, ? o borrar.</p>${R.cartas(P.modo).map((g, k) => `<h3>${grupos[k]}</h3><div class="g3">${g.map(c => carta(c, 'button', `data-nota="${c}"`, notas[c] === 'x' ? 'x' : '', notas[c] === 'x' ? '<i>✕</i>' : notas[c] === 'd' ? '<i class="d">?</i>' : '')).join('')}</div>`).join('')}`);
+    const k = P.id + P.fase + P.turno + P.resp;
+    if (k !== antes) { if (P.fase !== 'visto') acuso = false; if (P.fase === 'turno') sel = [-1, -1, -1]; if ((mio && P.fase === 'turno') || (P.fase === 'muestra' && P.resp === i)) { tab = 'jugada'; suena('turno'); try { navigator.vibrate?.(200); } catch (e) {} } antes = k; scrollTo(0, 0); $('conf').open && $('conf').close(); pinta(); }
+  }
+  $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; scrollTo(0, 0); pinta(); } };
+  $('libreta').onclick = e => {
+    const b = e.target.closest('[data-nota]'); if (!b) return;
+    const c = +b.dataset.nota;
+    if (H.cards.includes(c)) return;
+    notas[c] = notas[c] === 'x' ? 'd' : notas[c] === 'd' ? '' : 'x';
+    guarda('tesoroNotas', { id: partida, n: notas }); pinta();
+  };
+  $('jugada').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const a = b.dataset.a;
+    if (b.dataset.sel) { const c = +b.dataset.sel, g = Math.floor(c / 6); sel[g] = sel[g] === c ? -1 : c; }
+    else if (b.dataset.muestra) return juega({ tipo: 'muestra', carta: +b.dataset.muestra });
+    else if (a === 'pregunta') return juega({ tipo: 'pregunta', trio: sel });
+    else if (a === 'pasa') return juega({ tipo: 'pasa' });
+    else if (a === 'abreacusa') { acuso = true; sel = [-1, -1, -1]; scrollTo(0, 0); }
+    else if (a === 'noacusa') { acuso = false; scrollTo(0, 0); }
+    else if (a === 'acusar' || a === 'acusa') return pregunta('¿Seguros?', `${frase(sel)}. Si fallan, ya no podrán volver a acusar.`, sel, 'Sí, acusar', () => juega({ tipo: 'acusa', trio: sel }));
+    else if (a === 'tapa') tapa = !tapa;
+    pinta();
+  };
+  pinta();
+};
+}
+</script>
+</body></html>
