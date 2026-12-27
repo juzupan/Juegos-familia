@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>La gran ruleta</title>
+<meta name="description" content="Giren la ruleta, pidan letras y descubran la frase. Seis rondas, cada una con su propia regla.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;src:url(../lib/fuentes/archivo.woff2);font-display:swap}</style>
+<style>
+:root{color-scheme:light;--rosa:#c9185f;--vino:#860c3f;--tinta:#2a0718;--blanco:#fff;--naranja:#ff8a1f;--sol:#ffd23a;--turquesa:#0fb5a5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;touch-action:manipulation;background:var(--rosa);color:var(--blanco);font:500 17px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.g{font-weight:900;font-stretch:125%;line-height:1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p,ol{margin:0;padding:0}
+button,input{font:800 17px/1.15 Archivo,system-ui,sans-serif;color:inherit;touch-action:manipulation}
+button{min-height:50px;border:0;border-radius:10px;padding:8px 16px;background:var(--vino);cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,canvas:focus-visible{outline:4px solid var(--sol);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.si{background:var(--sol);color:var(--tinta)}.claro{background:var(--blanco);color:var(--tinta)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* menú */
+#menu,#tap{display:none}
+body[data-v=menu]{overflow:auto}
+body[data-v=menu] #juego{display:none}
+body[data-v=menu] #menu{display:grid;gap:14px;max-width:620px;margin:auto;padding:36px 20px 48px}
+#menu h1,#tap h1{font-size:clamp(46px,13vw,92px)}
+#menu p{font-size:18px;margin-bottom:8px}
+#menu a{display:block;color:var(--tinta);background:var(--blanco);text-decoration:none;border-radius:10px;padding:16px 20px}
+#menu a b{display:block;font-size:25px;font-weight:900;font-stretch:115%;line-height:1.2}
+#menu a.si{background:var(--sol)}#menu a.uno{background:var(--vino);color:var(--blanco)}
+body[data-v=pantalla]:not(.on) #tap{position:fixed;inset:0;z-index:9;background:var(--rosa);display:grid;align-content:center;justify-items:start;gap:22px;padding:8vw}
+#tap p{max-width:26em;font-size:20px}#tap button{min-height:66px;font-size:25px;padding-inline:44px}
+
+/* armazón */
+#juego{height:100dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+#barra{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:15px}
+#barra a{color:inherit;text-decoration:none;padding:10px 6px 10px 0;font-weight:800}
+#barra :is(a,button){flex:none;white-space:nowrap}#conn{min-width:0;overflow-wrap:anywhere;margin-right:auto;border-radius:16px;padding:5px 12px;font-size:14px;line-height:1.25;background:var(--tinta)}#conn.ok{background:#0b7d72}
+#barra button{min-height:44px;padding-inline:14px;font-size:15px}
+#eq{display:flex;background:var(--vino);list-style:none;flex:none}
+#eq li{flex:1 1 0;padding:8px 14px 9px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:8px;container-type:inline-size}
+#eq li.on{background:var(--blanco);color:var(--tinta)}
+#eq li.no{opacity:.45}
+#eq span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+#eq b{grid-area:2/1/3/3;font-size:23px;font-size:clamp(18px,20cqi,38px);font-weight:900;font-stretch:115%;line-height:1;font-variant-numeric:tabular-nums}
+#eq i{font-style:normal;font-weight:800;font-size:clamp(14px,1.6vw,18px);color:var(--sol);font-variant-numeric:tabular-nums}#eq .on i{color:var(--rosa)}
+@container (max-width:180px){#eq span{grid-column:1/-1}#eq i{grid-area:3/1/4/3;min-height:1.4em}}
+
+/* tablero */
+#mesa{flex:none;padding:14px max(14px,2vw) 0}
+#tema{text-align:center;font-weight:800;font-size:clamp(17px,2.1vw,24px);margin-bottom:10px}
+#tab{height:clamp(120px,33vh,340px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--t)*.1)}
+.fila{display:flex;gap:calc(var(--t)*.07)}
+.fila i{width:var(--t);height:calc(var(--t)*1.16);border-radius:calc(var(--t)*.1);display:grid;place-items:center;font-style:normal;font-weight:800;font-stretch:112%;font-size:calc(var(--t)*.74);line-height:1;background:var(--vino);box-shadow:inset 0 calc(var(--t)*.06) 0 #0003}
+.fila i.v{background:var(--blanco);color:var(--tinta);box-shadow:none}
+.fila i.nueva{animation:voltea .5s both;animation-delay:var(--e,0ms)}
+.fila i.s{background:none;color:var(--blanco);box-shadow:none;width:calc(var(--t)*.5)}
+.fila i.esp{background:none;box-shadow:none;width:calc(var(--t)*.55)}
+@keyframes voltea{0%{transform:rotateX(90deg);background:var(--sol)}60%{background:var(--sol)}100%{transform:none}}
+#abc{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:12px}
+#abc button{flex:1 1 30px;max-width:42px;min-height:38px;padding:0;border-radius:8px;background:none;font-size:clamp(17px,2vw,22px)}
+#abc button.ya{opacity:.28}#abc button.pide{background:var(--naranja);color:var(--tinta)}#abc button.toca{background:var(--vino);min-height:44px}#abc button:disabled:not(.ya){opacity:1}
+
+/* panel: portada, inicio de ronda, reto y final */
+#panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px clamp(20px,4vw,60px);align-items:center;padding:14px max(16px,3vw) 6px;min-height:38vh;flex:none}
+#panel h2{font-size:clamp(34px,5.4vw,80px);overflow-wrap:break-word}
+#panel .pre{font-weight:800;font-size:clamp(18px,2.2vw,26px);margin-bottom:8px}
+#panel ol{list-style:none;display:grid;gap:clamp(6px,1.1vw,12px);font-size:clamp(17px,2vw,24px);line-height:1.28}
+#panel ol.num{counter-reset:n}#panel ol.num li{counter-increment:n;display:grid;grid-template-columns:1.5em 1fr;font-size:.86em}
+#panel ol.num li::before{content:counter(n);font-weight:900;font-stretch:125%;color:var(--sol)}
+#panel ol.num b{display:block;font-weight:800}
+#panel .pos{display:flex;gap:14px;align-items:baseline;font-size:1.2em;font-weight:800}#panel .pos b{margin-left:auto;font-weight:900;font-stretch:115%;font-size:1.3em}
+#panel .reto{font-weight:800;font-size:clamp(24px,3.6vw,46px);line-height:1.12;text-wrap:balance}
+.seg{font-size:clamp(56px,10vw,130px);font-variant-numeric:tabular-nums}
+@media (max-width:700px){#panel{grid-template-columns:minmax(0,1fr);align-content:center}#panel h2{font-size:42px}}
+
+/* ruleta */
+#zona{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+#info{display:flex;justify-content:space-between;gap:20px;padding:12px max(16px,2vw) 0;z-index:2;pointer-events:none}
+#info>div{flex:1 1 0}#der{text-align:right}
+#info h3{font-size:clamp(21px,2.6vw,32px);font-stretch:112%;line-height:1.05}
+#info p{font-size:clamp(16px,1.7vw,20px);margin-top:6px;line-height:1.28;text-wrap:balance}
+#info .pre{margin:0 0 4px;font-weight:700}
+#info .seg{font-size:clamp(50px,8vw,96px)}
+@media (min-width:900px) and (orientation:landscape){#info{position:absolute;inset:0 0 auto}#info>div{flex:0 0 min(27%,330px)}}
+#lugar{position:relative;flex:1;min-height:0}
+#caja{position:absolute;left:50%;top:26px;width:var(--d,600px);height:var(--d,600px);margin-left:calc(var(--d,600px)/-2)}
+#rueda{display:block;width:100%;height:100%;border-radius:50%;will-change:transform}
+#caja.toca #rueda{touch-action:none;cursor:grab}#caja.toca::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:6px solid var(--sol);animation:late 1.3s ease-in-out infinite alternate;pointer-events:none}
+@keyframes late{from{opacity:.25}to{opacity:1}}
+#punta{position:absolute;left:50%;top:-24px;width:46px;height:56px;margin-left:-23px;transform-origin:50% 10px;z-index:3}
+#punta svg{display:block;width:100%;height:100%}
+#gran{position:absolute;left:50%;top:60%;z-index:4;translate:-50% -50%;background:var(--blanco);color:var(--tinta);border-radius:12px;padding:16px 30px 18px;box-shadow:0 0 0 7px var(--tinta);text-align:center;pointer-events:none;opacity:0;width:max-content;max-width:92%}
+#gran.ver{animation:salta 2s both}
+#gran.malo{background:var(--tinta);color:var(--blanco);box-shadow:0 0 0 7px var(--blanco)}#gran.bueno{background:var(--sol)}
+#gran b{display:block;font-size:clamp(34px,6vw,74px)}#gran.texto b{font-size:clamp(26px,3.6vw,44px)}#gran span{font-weight:700;font-size:clamp(16px,2vw,24px)}
+@keyframes salta{0%{opacity:0;scale:.6}9%{opacity:1;scale:1.06}15%,82%{opacity:1;scale:1}100%{opacity:0;scale:1}}
+@media (prefers-reduced-motion:reduce){#gran.ver{opacity:1}}
+
+/* controles */
+#secreto{margin:12px 14px 0;background:var(--blanco);color:var(--tinta);border-radius:10px;padding:12px 16px 14px;flex:none}
+#secreto p{font-size:15px}#secreto div{font-weight:800;font-stretch:108%;font-size:clamp(20px,5.6vw,27px);line-height:1.2;text-wrap:balance}
+#secreto s{text-decoration:none;color:var(--rosa)}
+#ctl{flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 12px;z-index:5}
+#ctl button{flex:1 1 40%;font-size:18px}#ctl button.todo{flex-basis:100%;min-height:58px;font-size:21px}
+#ctl button.menos{background:none;box-shadow:inset 0 0 0 2px #fff8;min-height:46px;font-size:16px}
+#ctl .teclas{flex:1 1 100%;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}#ctl .teclas button{padding:0;min-height:52px;font-size:22px}
+#ctl .teclas button.pide{background:var(--naranja);color:var(--tinta)}#ctl .teclas button:disabled{opacity:.22}
+body[data-v=pantalla] :is(#barra,#ctl,#secreto),body[data-v=solo] #secreto:not(.ver){display:none}
+body[data-v=solo] #conn{display:none}
+@media (min-width:760px){body[data-v=solo] #cab{display:flex;flex-direction:row-reverse;background:var(--vino)}body[data-v=solo] #eq{flex:1}body[data-v=solo] #barra button{background:var(--rosa)}body[data-v=solo] #tab{height:clamp(120px,28vh,340px)}}
+body[data-v=solo] #abc button{min-height:44px}body[data-v=solo] #ctl{justify-content:center;align-content:center;min-height:72px;background:var(--tinta)}body[data-v=solo] #ctl button{flex:0 1 auto;padding-inline:26px}
+body[data-v=solo] #secreto{position:fixed;left:50%;top:38%;translate:-50% 0;z-index:8;width:min(92vw,640px)}
+body[data-v=presentador] #barra{flex-wrap:wrap}body[data-v=presentador] #conn:not(.ok){order:5;flex:1 0 100%;margin:0;text-align:center}body[data-v=presentador] #conn:not(.ok)~#deshacer{margin-left:auto}
+body[data-v=presentador] :is(#mesa,#gran){display:none}
+body[data-v=presentador] #eq{overflow-x:auto}body[data-v=presentador] #eq li{display:flex;flex-direction:column;align-items:stretch;padding:6px 12px;flex-basis:92px;font-size:14px;line-height:1.25}body[data-v=presentador] #eq :is(span,b){display:block}body[data-v=presentador] #eq b{font-size:20px}body[data-v=presentador] #eq i{font-size:13px;order:3;min-height:1.25em}
+body[data-v=presentador] #punta{width:30px;height:37px;margin-left:-15px;top:-20px}
+body[data-v=presentador] #panel{display:block;min-height:0;padding:16px 16px 0}body[data-v=presentador] #panel h2{font-size:34px}body[data-v=presentador] #panel ol{font-size:16px;margin-top:10px}body[data-v=presentador] #panel .reto{font-size:21px;margin-top:8px}body[data-v=presentador] #panel .seg{font-size:44px}
+body[data-v=presentador] #zona{order:3;min-height:0}body[data-v=presentador] #ctl{order:2}body[data-v=presentador] #info{display:none}
+body[data-v=presentador] #dice{padding:12px 16px 0;font-size:16px;flex:none}body[data-v=presentador] #dice b{display:block;font-size:21px;font-weight:900;font-stretch:108%;line-height:1.15}
+body:not([data-v=presentador]) #dice{display:none}
+body[data-v=presentador] #juego{overflow-y:auto}
+body.espera :is(#eq,#mesa,#panel,#info,#caja){visibility:hidden}
+#espera{display:none}body.espera #espera{display:grid;position:fixed;inset:0;place-content:center;justify-items:center;text-align:center;gap:10px;padding:24px;font-size:20px}
+#espera h2{font-size:clamp(30px,5vw,54px)}
+
+@media (max-width:999px){#abc{max-width:650px;margin-inline:auto}}
+/* un solo aparato en un celular: solo lo que hace falta en cada momento */
+@media (max-width:759px){body[data-v=solo] #tab{height:21vh}body[data-v=solo] #tema{margin-bottom:6px}body[data-v=solo] #mesa{padding-top:8px}body[data-v=solo] #izq{display:none}body[data-v=solo] #der{text-align:center}body[data-v=solo] #info .seg{font-size:44px}
+body[data-v=solo]:not([data-f=letra],[data-f=vocal],[data-f=elige]) #abc{display:none}body[data-v=solo] #ctl{min-height:0;padding:8px 10px 10px;gap:6px}body[data-v=solo] #ctl button{flex:1 1 40%;min-height:46px;padding-inline:8px;font-size:16px}body[data-v=solo] #ctl:empty{display:none}body[data-v=solo] #punta{width:32px;height:39px;margin-left:-16px;top:-20px}body[data-v=solo] #panel{min-height:0}}
+
+/* ajustes */
+dialog#aj{border:0;border-radius:14px;color:var(--blanco);background:var(--rosa);padding:20px;width:min(580px,94vw);max-height:92%}
+dialog#aj::backdrop{background:#2a0718cc}
+#aj h2{font-size:30px;margin-bottom:12px}#aj h3{font-size:18px;font-stretch:108%;margin:20px 0 8px}
+#aj .eqs{display:grid;grid-template-columns:minmax(0,1fr) 46px 74px 46px 46px;gap:6px;align-items:center;margin-bottom:8px;text-align:center;font-weight:800}
+@media (max-width:560px){#aj .eqs{grid-template-columns:52px 1fr 52px 52px}#aj .eqs input{grid-column:1/-1}}
+#aj input{min-height:48px;border:0;border-radius:8px;padding:6px 12px;background:var(--blanco);color:var(--tinta);width:100%;user-select:text;-webkit-user-select:text}
+#aj .eqs button{padding:0}
+#aj .lista{display:flex;flex-wrap:wrap;gap:8px}#aj .lista button{min-height:46px;font-size:16px}#aj .lista [aria-pressed=true]{background:var(--blanco);color:var(--tinta)}
+#aj .pie{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}#aj .pie button{flex:1 1 40%}
+</style></head><body data-v="menu">
+
+<section id="menu"><h1>La gran ruleta</h1><p>Giren, pidan letras y descubran la frase. Son 6 rondas y cada una tiene su propia regla. De 2 a 6 equipos.</p>
+<a href="#pantalla"><b>Pantalla</b>Para el iPad: la ruleta, la frase y el marcador. Los equipos giran aquí.</a>
+<a href="#presentador" class="si"><b>Presentador</b>Para tu iPhone: ves la frase y controlas todo. Tú no juegas.</a>
+<a href="#solo" class="uno"><b>Un solo aparato</b>Todo junto, sin conexión entre dos.</a></section>
+
+<section id="tap"><h1>La gran ruleta</h1><p>Toca para activar el sonido. El juego se controla desde el iPhone, y la ruleta se gira aquí con el dedo.</p><button id="begin" class="si">Empezar</button></section>
+<section id="espera"><h2>Esperando al presentador</h2><p id="esperaTxt"></p></section>
+
+<div id="juego">
+<div id="cab"><div id="barra"><a href="#" id="atras">‹ Modo</a><span id="conn" role="status">Conectando…</span><button id="deshacer">Deshacer</button><button id="ajustes">Ajustes</button></div>
+<ol id="eq" aria-label="Marcador"></ol></div>
+<section id="panel" aria-live="polite" hidden></section>
+<section id="mesa"><p id="tema"></p><div id="tab" role="img"></div><div id="abc" aria-label="Letras"></div></section>
+<section id="secreto"></section>
+<div id="dice" aria-live="polite"></div>
+<section id="zona"><div id="info"><div id="izq"></div><div id="der" aria-live="polite"></div></div>
+<div id="lugar"><div id="caja"><canvas id="rueda" role="button" aria-label="Ruleta: deslízala con el dedo para girar"></canvas>
+<div id="punta" aria-hidden="true"><svg viewBox="0 0 46 56"><path d="M5 4h36a3 3 0 0 1 2.600 4.500L25.600 52a3 3 0 0 1-5.200 0L2.400 8.500A3 3 0 0 1 5 4Z" fill="#fff" stroke="#2a0718" stroke-width="4" stroke-linejoin="round"/></svg></div></div></div>
+<div id="gran" aria-hidden="true"></div></section>
+<section id="ctl"></section>
+</div>
+
+<dialog id="aj" aria-labelledby="ajt"><h2 id="ajt">Ajustes</h2><h3>Equipos y puntos</h3><div id="ajEq"></div><button id="mas">Agregar equipo</button>
+<h3>Temas que pueden salir</h3><div class="lista" id="ajTemas"></div>
+<h3>Ir a una ronda</h3><div class="lista" id="ajRondas"></div>
+<div class="pie"><button id="nuevo">Juego nuevo</button><button id="cierra" class="si">Listo</button></div></dialog>
+
+<script src="../lib/peerjs.min.js"></script>
+<script src="../lib/sala.js" data-juego="ruleta" data-max="4"></script>
+<script src="frases.js"></script>
+<script src="azar.js"></script>
+<script src="reglas.js"></script>
+<script src="juego.js"></script>
+</body></html>
