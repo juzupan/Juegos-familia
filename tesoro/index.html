@@ -37,11 +37,15 @@ button:disabled{opacity:.4;cursor:default}
 .casa::before{content:"";display:block;aspect-ratio:5.500;background:var(--red);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
 .casa div{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:7px;background:var(--peach);margin:0 12px}
 .casa svg{display:block;width:100%}
+[data-esc="1"] .casa{display:flex;flex-direction:column-reverse}
+[data-esc="1"] .casa::before{aspect-ratio:4.500;background:var(--red);border-top:10px solid var(--sun);clip-path:polygon(0 0,100% 0,86% 100%,14% 100%)}
+[data-esc="1"] .casa div{margin:0 9%}
+[data-esc="2"] .casa::before{background:var(--sun);clip-path:polygon(50% 0,100% 82%,100% 100%,0 100%,0 82%)}
 </style>
 <main id="menu">
   <div class="casa"><div id="cuartos"></div></div>
   <h1>¿Quién se llevó el tesoro?</h1>
-  <p>Desapareció algo valioso de la casona. Descubran quién fue, dónde lo escondió y qué usó.</p>
+  <p>Una casona, un barco y un museo. Descubran quién fue, dónde lo escondió y qué usó.</p>
   <div class="op">
     <button class="claro" id="soyMesa"><b>Mesa</b>En el iPad, al centro. Abre este primero.</button>
     <button class="go" id="soyEquipo"><b>Equipo</b>En un celular por equipo, con sus cartas secretas.</button>
@@ -57,6 +61,7 @@ button:disabled{opacity:.4;cursor:default}
 #lobby h1{font-size:clamp(30px,4.500vw,50px);margin-bottom:14px}
 #lobby ol{margin:0 0 16px;padding-left:1.3em;font-size:19px}#lobby li{margin-bottom:6px}
 #lobby .cod{font:400 1.25em "Titan One",sans-serif;background:var(--white);color:var(--ink);border-radius:10px;padding:0 10px;white-space:nowrap}
+.lugar{text-align:center}.lugar h2{font-size:32px;margin:14px 0 6px}.lugar p{max-width:440px;margin:0 auto 12px}
 #lista{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;margin-bottom:16px}
 #lista button{background:var(--white);color:var(--ink)}
 .modo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
@@ -79,13 +84,13 @@ button:disabled{opacity:.4;cursor:default}
 #histM{flex:1 1 180px;overflow:auto;height:0;min-height:120px}
 #todas{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
 #todas .carta{padding:3px;border-radius:9px}#todas svg{border-radius:7px}#todas span{font-size:clamp(9px,.95vw,14px);padding:2px 0 1px;letter-spacing:-.02em}
-@media(max-width:760px){#lobby,#ronda{grid-template-columns:minmax(0,1fr)}#lobby .casa{display:none}#todas{grid-template-columns:repeat(6,1fr)}#todas span{font-size:9px}#histM{height:auto;max-height:240px;flex:none}}
+@media(max-width:760px){#lobby,#ronda{grid-template-columns:minmax(0,1fr)}#lobby .casa{display:none}.lugar h2{margin-top:0}#todas{grid-template-columns:repeat(6,1fr)}#todas span{font-size:9px}#histM{height:auto;max-height:240px;flex:none}}
 @media(orientation:portrait) and (min-width:761px){#todas span{font-size:14px}#todas svg{width:80px;margin:auto}#ronda{grid-template-columns:minmax(0,1fr)}#histM{flex:none;height:210px}#equipos{grid-template-columns:1fr 1fr}}
 </style>
 <main id="mesa" hidden>
   <header><h2>¿Quién se llevó el tesoro?</h2><span class="red" id="redM">Conectando…</span><button id="salta" hidden>Saltar</button><button id="otra" hidden>Nueva partida</button></header>
   <section id="lobby">
-    <div class="casa"><div id="cuartos2"></div></div>
+    <div class="lugar"><div class="casa"><div id="cuartos2"></div></div><h2 id="escN"></h2><p id="escI"></p><button id="otroEsc">Cambiar escenario</button></div>
     <div>
       <h1>Junten a los detectives</h1>
       <ol><li>Cada equipo abre este juego en su celular y toca <b>Equipo</b>.</li><li>Escriben el código <span class="cod" id="cod"></span></li><li>Cuando estén todos, repartan.</li></ol>
@@ -134,7 +139,7 @@ button.carta{position:relative;width:100%;min-height:0;font:800 16px/1.15 Nunito
 
 <script src="../lib/peerjs.min.js"></script>
 <script src="../lib/sala.js" data-juego="tesoro" data-max="9"></script>
-<script src="reglas.js"></script>
-<script src="cartas.js"></script>
-<script src="juego.js"></script>
+<script src="reglas.js?v=3"></script>
+<script src="cartas.js?v=3"></script>
+<script src="juego.js?v=3"></script>
 </body></html>
