@@ -354,8 +354,14 @@ function gente(l) {
   const m = mesa; if (!pant.some(p => p.peer === mesa)) mesa = pant[0]?.peer ?? null;
   const cod = 'Código: ' + (room?.codigo || ''), lleno = room?.motivo === 'lleno' && 'Sala llena: usen otro código';
   if (pre()) { cartel(pres.length ? otro : pant.length ? 'Conectada' : lleno || 'Buscando pantalla. ' + cod, pant.length && !pres.length); if (m !== mesa && S) refresca(); }
-  if (pan()) { $('esperaTxt').textContent = pres.length > 1 ? otro : pres.length ? 'Conectado. Ya casi.' : lleno || `En tu iPhone abre esta misma página, toca Presentador y escribe el código ${room?.codigo || ''}.`; if (!pres.length) document.body.classList.add('espera'); }
+  if (pan()) {
+    $('esperaTxt').textContent = pres.length > 1 ? otro : pres.length ? 'Conectado. Ya casi.' : lleno || `En tu iPhone abre esta misma página, toca Presentador y escribe el código ${room?.codigo || ''}.`;
+    // Con el juego ya en pantalla, un corte no la borra: se queda el tablero y un aviso arriba mientras vuelve.
+    if (!pres.length && !P) document.body.classList.add('espera');
+    reco(!pres.length && P ? 'Reconectando con el presentador… ' + cod : '');
+  }
 }
+const reco = t => { $('reco').textContent = t; $('reco').hidden = !t; };
 const cartel = (t, ok) => { $('conn').textContent = t; $('conn').classList.toggle('ok', !!ok); if (pan()) $('esperaTxt').textContent = t; };
 function hola() { if (!room) return; room.presence({ role: modo }).catch(() => {}); if (pan()) room.emit('need', 1).catch(() => {}); envia(); }
 (async () => {
@@ -370,7 +376,7 @@ function hola() { if (!room) return; room.presence({ role: modo }).catch(() => {
     sortea(d.g, Math.sign(d.v) * Math.min(V_MAX, Math.max(V_MIN, Math.abs(d.v))), d.seq);
   });
   room.onPeers(c => { gente(c.peers); envia(); });
-  room.onConnection(ok => { if (ok) { hola(); gente(room.peers()); } else cartel('Conectando…'); });
+  room.onConnection(ok => { if (ok) { hola(); gente(room.peers()); } else { cartel('Conectando…'); if (pan() && P) reco('Reconectando con el presentador… Código: ' + room.codigo); } });
   hola();
 })();
 $('begin').onclick = () => { suena(); document.body.classList.add('on'); luz(); acomoda(); }; // sin pantalla completa: en el iPad, deslizar hacia abajo la cierra, y aquí se desliza para girar
@@ -378,7 +384,7 @@ $('begin').onclick = () => { suena(); document.body.classList.add('on'); luz(); 
 /* ---------- modos ---------- */
 function ruta() {
   const h = location.hash.slice(1); modo = ['pantalla', 'presentador', 'solo'].includes(h) ? h : 'menu';
-  document.body.dataset.v = modo; document.body.classList.toggle('espera', pan()); if ($('aj').open) $('aj').close();
+  document.body.dataset.v = modo; document.body.classList.toggle('espera', pan()); reco(''); if ($('aj').open) $('aj').close();
   clearTimeout(tPara); primera = true; pasado = []; $('panel').dataset.h = '';
   if (manda()) {
     if (!S) try { S = Reglas.limpia(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
