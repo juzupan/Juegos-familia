@@ -27,7 +27,7 @@ body[data-v=menu]{overflow:auto}
 body[data-v=menu] #juego{display:none}
 body[data-v=menu] #menu{display:grid;gap:14px;max-width:620px;margin:auto;padding:36px 20px 48px}
 #menu h1,#tap h1{font-size:clamp(46px,13vw,92px)}
-#menu p{font-size:18px;margin-bottom:8px}
+#menu p{font-size:18px;margin-bottom:8px}#menu .ver{font-size:14px;opacity:.75;margin:0;text-align:center}
 #menu a{display:block;color:var(--tinta);background:var(--blanco);text-decoration:none;border-radius:10px;padding:16px 20px}
 #menu a b{display:block;font-size:25px;font-weight:900;font-stretch:115%;line-height:1.2}
 #menu a.si{background:var(--sol)}#menu a.uno{background:var(--vino);color:var(--blanco)}
@@ -148,7 +148,7 @@ dialog#aj::backdrop{background:#2a0718cc}
 <section id="menu"><h1>La gran ruleta</h1><p>Giren, pidan letras y descubran la frase. Son 6 rondas y cada una tiene su propia regla. De 2 a 6 equipos.</p>
 <a href="#pantalla"><b>Pantalla</b>Para el iPad: la ruleta, la frase y el marcador. Los equipos giran aquí.</a>
 <a href="#presentador" class="si"><b>Presentador</b>Para tu iPhone: ves la frase y controlas todo. Tú no juegas.</a>
-<a href="#solo" class="uno"><b>Un solo aparato</b>Todo junto, sin conexión entre dos.</a></section>
+<a href="#solo" class="uno"><b>Un solo aparato</b>Todo junto, sin conexión entre dos.</a><p class="ver">Versión 2</p></section>
 
 <section id="tap"><h1>La gran ruleta</h1><p>Toca para activar el sonido. El juego se controla desde el iPhone, y la ruleta se gira aquí con el dedo.</p><button id="begin" class="si">Empezar</button></section>
 <section id="espera"><h2>Esperando al presentador</h2><p id="esperaTxt"></p></section>
@@ -174,9 +174,9 @@ dialog#aj::backdrop{background:#2a0718cc}
 <div class="pie"><button id="nuevo">Juego nuevo</button><button id="cierra" class="si">Listo</button></div></dialog>
 
 <script src="../lib/peerjs.min.js"></script>
-<script src="../lib/sala.js" data-juego="ruleta" data-max="4"></script>
-<script src="frases.js"></script>
-<script src="azar.js"></script>
-<script src="reglas.js"></script>
-<script src="juego.js"></script>
+<script src="../lib/sala.js?v=2" data-juego="ruleta" data-max="4"></script>
+<script src="frases.js?v=2"></script>
+<script src="azar.js?v=2"></script>
+<script src="reglas.js?v=2"></script>
+<script src="juego.js?v=2"></script>
 </body></html>
