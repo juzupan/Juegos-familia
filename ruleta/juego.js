@@ -361,7 +361,7 @@ function gente(l) {
     reco(!pres.length && P ? 'Reconectando con el presentador… ' + cod : '');
   }
 }
-const reco = t => { $('reco').textContent = t; $('reco').hidden = !t; };
+const reco = t => { const r = $('reco'); if (r) { r.textContent = t; r.hidden = !t; } }; // si el navegador guardó la página vieja, no hay aviso pero el juego sigue
 const cartel = (t, ok) => { $('conn').textContent = t; $('conn').classList.toggle('ok', !!ok); if (pan()) $('esperaTxt').textContent = t; };
 function hola() { if (!room) return; room.presence({ role: modo }).catch(() => {}); if (pan()) room.emit('need', 1).catch(() => {}); envia(); }
 (async () => {
